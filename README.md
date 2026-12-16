@@ -1,8 +1,8 @@
 # Night Shift
 
 A pixel-art story game about starting with €0 and a night-shift job at a parcel sorting centre.
-Sort parcels, make friends on your breaks, pay your bills, take extra shifts at Support,
-and climb from a light-blue vest to CEO.
+Work the belt, the scanner or the loading dock, hear your coworkers' stories on your breaks,
+pay your bills, take extra shifts at Support, and climb from a light-blue vest to CEO.
 
 ![Cover](docs/cover.png)
 
@@ -21,6 +21,8 @@ Progress is saved in your browser.
 
 ![Canteen](docs/canteen.png)
 ![Sorting](docs/sorting.png)
+![Scanner](docs/scanner.png)
+![Loading dock](docs/dock.png)
 
 ## Publishing
 

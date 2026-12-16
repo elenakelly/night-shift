@@ -1,0 +1,18 @@
+name: Publish to itch.io
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  butler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir build && cp index.html build/
+      - uses: manleydev/butler-publish-itchio-action@master
+        env:
+          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_CREDENTIALS }}
+          CHANNEL: html5
+          ITCH_USER: your-itch-username   # change this
+          ITCH_GAME: night-shift          # the end of your game's itch.io URL
+          PACKAGE: build
