@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Night Shift</title>
 <meta name="claude:search" content="A pixel-art story game about starting with zero money and taking a night-shift job at a parcel sorting centre. You create an avatar, walk between your rented room, the street and a top-down warehouse, clock in, sort parcels on a conveyor belt, spend breaks in the canteen talking to coworkers whose stories unlock as friendships grow, and climb from a light-blue vest to CEO. Retro RPG dialogue boxes with typewriter text, chunky pixel sprites and fonts. Similar to cozy life sims and pixel RPGs.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -35,6 +35,52 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.alt{background:#2a3140;color:var(--ink);box-shadow:inset -3px -3px 0 #1a1f29,inset 3px 3px 0 #46506a,3px 3px 0 #000}
 .box{background:var(--pan);border:3px solid #0a0c10;box-shadow:inset 0 0 0 2px var(--line),4px 4px 0 #000}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{touch-action:manipulation}
+html{overflow-x:hidden}
+.sortov{justify-content:center}.sortov .scene{max-height:380px}.sortov .rcard,.sortov .scanwrap{max-height:460px}
+/* while playing, the game fills the window: no page scrolling */
+body.playing{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.playing>header{flex:none}
+body.playing>main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:10px}
+body.playing #app{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}
+body.playing .stage{flex:1;height:auto;min-height:200px}
+body.playing>footer{display:none}
+@media (max-width:820px),(max-height:760px),(display-mode:standalone){
+ body.playing>header{padding:6px 6px 4px}
+ body.playing h1,body.playing .sub{display:none}
+ body.playing .top{display:block}
+ body.playing .hud{flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none}
+ body.playing .hud::-webkit-scrollbar{display:none}
+ body.playing .st{flex:none;min-width:0;padding:1px 7px;box-shadow:inset 0 0 0 2px var(--line),2px 2px 0 #000}
+ body.playing .st span{font-size:12px;line-height:1.1}
+ body.playing .st b{font-size:14px;line-height:1.15}
+ body.playing>main{padding:0 6px 6px}
+ body.playing .bar{flex-wrap:nowrap;overflow-x:auto;gap:4px;margin-bottom:5px;scrollbar-width:none}
+ body.playing .bar::-webkit-scrollbar{display:none}
+ body.playing .goal{flex:1 0 58%;padding:3px 8px;box-shadow:inset 0 0 0 2px #7a3e10,2px 2px 0 #000}
+ body.playing .goal span{display:none}
+ body.playing .goal b{font-size:16px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ body.playing .help{display:none}
+ body.playing .stage{border-width:2px;box-shadow:inset 0 0 0 1px var(--line)}
+ body.playing .dlg{left:6px;right:6px;bottom:6px;padding:8px 10px;gap:8px}
+ body.playing .dlg .pic{width:44px;height:72px}body.playing .dlg .pic canvas{width:36px;height:72px}
+ body.playing .dtx p{font-size:20px;min-height:0}
+ body.playing .act{right:6px;bottom:6px}
+ body.playing .toast{left:6px;top:6px}
+ body.playing .sortov{padding:6px;gap:10px}
+ body.playing .k{min-height:66px}
+}
+@media (max-height:520px){
+ body.playing>header{padding:3px 6px 2px}
+ body.playing .st span{display:none}
+ body.playing .st{padding:1px 6px}
+ body.playing .goal{flex-basis:45%}
+ body.playing .goal b{-webkit-line-clamp:1;font-size:15px}
+ body.playing .bar{margin-bottom:3px}
+ body.playing>main{padding:0 6px 4px}
+ body.playing .k{min-height:44px;padding:2px 6px}body.playing .k kbd{display:none}
+ body.playing .sortov .scene{min-height:110px}
+}
 </style>
 </head>
 <body>
@@ -626,7 +672,7 @@ function status(){
 }
 let TITLED=false;
 function titleScreen(){
-  W.on=false;const has=G.stage!=='avatar'||G.me.name;
+  document.body.classList.remove('playing');W.on=false;const has=G.stage!=='avatar'||G.me.name;
   app.innerHTML=`<article class="card box" style="text-align:center"><div class="when">A pixel story about night shifts</div>
    <h2 style="font-size:clamp(40px,7vw,72px);text-shadow:4px 4px 0 #000">Night <span style="color:var(--acc)">Shift</span></h2>
    <div style="display:flex;justify-content:center;gap:10px;margin:8px 0 18px">${RANKS.map(r=>`<canvas class="spr" data-t="${r.v}" data-k="${r.suit?1:0}" style="width:36px;height:72px"></canvas>`).join('')}</div>
@@ -647,7 +693,7 @@ function render(){
   if(!G.introDone)intro();else if(G.stage==='over')showOver(G.overTitle||'The end',G.overText||'');else dayStart();
 }
 function avatarScreen(){
-  W.on=false;const m=G.me;
+  document.body.classList.remove('playing');W.on=false;const m=G.me;
   const sw=(k,arr,lab)=>arr.map((v,i)=>`<button style="--c:${v}" data-k="${k}" data-v="${v}" aria-pressed="${m[k]===v}" aria-label="${lab} ${i+1}"></button>`).join('');
   app.innerHTML=`<article class="card box"><div class="when">Before we start</div><h2>Who are you?</h2>
    <div class="mk"><div class="pv"><canvas class="spr" id="pv"></canvas></div><div>
@@ -663,6 +709,7 @@ function avatarScreen(){
   $('ok').onclick=()=>{G.stage='play';save();render()};
 }
 function buildGame(){
+  document.body.classList.add('playing');
   if($('cv'))return;
   app.innerHTML=`<div class="bar"><div class="goal"><span>What to do now</span><b id="goal"></b></div>
    <div id="wstats" class="hud" hidden><div class="st box"><span>Time</span><b id="wClock">21:52</b></div><div class="st box"><span>Post</span><b id="wPost">Belt</b></div><div class="st box"><span>Done</span><b id="wOk">0</b></div><div class="st box"><span>Warnings</span><b id="wWarn">0/3</b></div><div class="st box"><span>Tonight</span><b id="wNight">–</b></div></div></div>
@@ -685,7 +732,7 @@ function buildGame(){
   const tok={};W.tok=tok;requestAnimationFrame(function L(ts){if(W.tok!==tok||!$('cv'))return;loop(ts);requestAnimationFrame(L)});
 }
 function view(){const st=$('stage'),cw=st.clientWidth,ch=st.clientHeight,M=MAPS[W.map]||{w:400,h:300};
-  const k=Math.min(6,Math.max(2,Math.round(cw/330),Math.floor(Math.min(cw/M.w,ch/M.h))));
+  const k=Math.min(6,Math.max(2,Math.round(Math.min(cw/330,ch/140)),Math.floor(Math.min(cw/M.w,ch/M.h))));
   const vw=Math.ceil(cw/k),vh=Math.ceil(ch/k);
   const cx=vw>=M.w?-Math.floor((vw-M.w)/2):Math.round(Math.max(0,Math.min(M.w-vw,W.me.x-vw/2)));
   const cy=vh>=M.h?-Math.floor((vh-M.h)/2):Math.round(Math.max(0,Math.min(M.h-vh,W.me.y-12-vh/2)));
