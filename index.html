@@ -511,7 +511,7 @@ const MAPS={
   dyn(c,T){c.fillStyle='#5a7ab8';for(let i=0;i<9;i++){const x=36+((i*11)%34),y=8+Math.floor((T*30+i*7)%19);c.fillRect(x,y,1,2)}
    c.fillStyle='#b8c4d6';c.fillRect(152,104,8,3);c.fillStyle='#8a96a8';c.fillRect(152,106,8,1);drawArya(c,T)},
   inters(){return[
-   {id:'a-cat',x:W.cat?W.cat.x:0,y:W.cat?W.cat.y:0,r:16,label:'Pet Arya',go:petArya},
+   {id:'cat',x:W.cat?W.cat.x:0,y:W.cat?W.cat.y:0,r:16,label:'Pet Arya',go:petArya},
    {id:'door',x:102,y:106,r:16,label:W.phase==='afternoon'?'Extra shift at Support':'Go to the night shift',go:W.phase==='afternoon'?goSupport:goToWork},
    {id:'laptop',x:103,y:55,r:15,label:'Use the laptop',go:()=>openPanel('career')},
    {id:'fridge',x:169,y:55,r:15,label:'Open the fridge',go:()=>say(null,G.money<60?'Half a lemon. Still. You save the last of the cat food for Arya.':G.money<400?'Bread, cheese, the cheap yoghurt. Progress.':'An actual full fridge. You take a photo of it.')},
@@ -732,7 +732,7 @@ function buildGame(){
   const tok={};W.tok=tok;requestAnimationFrame(function L(ts){if(W.tok!==tok||!$('cv'))return;loop(ts);requestAnimationFrame(L)});
 }
 function view(){const st=$('stage'),cw=st.clientWidth,ch=st.clientHeight,M=MAPS[W.map]||{w:400,h:300};
-  const k=Math.min(6,Math.max(2,Math.round(Math.min(cw/330,ch/140)),Math.floor(Math.min(cw/M.w,ch/M.h))));
+  const k=Math.min(8,Math.max(2,Math.round(Math.min(cw/330,ch/140)),Math.ceil(Math.max(cw/M.w,ch/M.h))));
   const vw=Math.ceil(cw/k),vh=Math.ceil(ch/k);
   const cx=vw>=M.w?-Math.floor((vw-M.w)/2):Math.round(Math.max(0,Math.min(M.w-vw,W.me.x-vw/2)));
   const cy=vh>=M.h?-Math.floor((vh-M.h)/2):Math.round(Math.max(0,Math.min(M.h-vh,W.me.y-12-vh/2)));
