@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Night Shift</title>
 <meta name="claude:search" content="A pixel-art story game about starting with zero money and taking a night-shift job at a parcel sorting centre. You create an avatar, walk between your rented room, the street and a top-down warehouse, clock in, sort parcels on a conveyor belt, spend breaks in the canteen talking to coworkers whose stories unlock as friendships grow, and climb from a light-blue vest to CEO. Retro RPG dialogue boxes with typewriter text, chunky pixel sprites and fonts. Similar to cozy life sims and pixel RPGs.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1218">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Night Shift">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -1387,5 +1394,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('cv')&&!
 G=load();render();
 }
 </script>
+<script>try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}</script>
 </body>
 </html>

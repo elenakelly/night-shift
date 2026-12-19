@@ -24,14 +24,26 @@ Progress is saved in your browser.
 ![Scanner](docs/scanner.png)
 ![Loading dock](docs/dock.png)
 
+## Play on your phone (app)
+
+Open https://elenakelly.github.io/night-shift/ on your phone, then:
+
+- **iPhone (Safari):** Share → *Add to Home Screen*
+- **Android (Chrome):** menu → *Install app* / *Add to Home screen*
+
+It gets its own icon, opens full screen and works offline. Updates arrive automatically.
+
 ## Publishing
 
 - **GitHub Pages** (free hosting): `.github/workflows/pages.yml` deploys the game on every push to `main`.
-  In the repo go to *Settings → Pages → Build and deployment → Source: GitHub Actions*.
-- **itch.io**: `.github/workflows/itch.yml` uploads the game with itch.io's `butler` tool when you run it by hand
-  (*Actions → Publish to itch.io → Run workflow*) or push a tag like `v1.0`.
-  Setup: create the game page on itch.io first (Kind of project: HTML), set `ITCH_USER` and `ITCH_GAME` in the workflow,
-  and add a repository secret `BUTLER_CREDENTIALS` with your API key from https://itch.io/user/settings/api-keys
+  One-time setup: *Settings → Pages → Build and deployment → Source: GitHub Actions*.
+- **itch.io**: `.github/workflows/itch.yml` uploads the game with itch.io's `butler` tool on every push to `main`.
+  One-time setup:
+  1. Create the game page on itch.io (Kind of project: HTML) and upload `index.html` once by hand.
+  2. In this repo: *Settings → Secrets and variables → Actions*:
+     - **Secrets** tab → *New repository secret*: name `BUTLER_CREDENTIALS`, value = your API key from https://itch.io/user/settings/api-keys
+     - **Variables** tab → *New repository variable*: name `ITCH_USER`, value = your itch.io username
+     - optional variable `ITCH_GAME` if your game's itch.io URL does not end in `night-shift`
 
 ## Disclaimer
 

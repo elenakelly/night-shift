@@ -1,18 +1,32 @@
 name: Publish to itch.io
+# Runs on every push to main, so itch.io always has the newest version.
+# It does nothing until two settings exist (Settings → Secrets and variables → Actions):
+#   secret   BUTLER_CREDENTIALS  your itch.io API key (https://itch.io/user/settings/api-keys)
+#   variable ITCH_USER           your itch.io username
+#   variable ITCH_GAME           optional, the end of your game's itch.io URL (default: night-shift)
 on:
-  workflow_dispatch:
   push:
-    tags: ['v*']
+    branches: [main]
+  workflow_dispatch:
 jobs:
   butler:
     runs-on: ubuntu-latest
+    env:
+      READY: ${{ secrets.BUTLER_CREDENTIALS != '' && vars.ITCH_USER != '' }}
     steps:
+      - name: Not set up yet
+        if: env.READY != 'true'
+        run: echo "Add the BUTLER_CREDENTIALS secret and the ITCH_USER variable to publish to itch.io automatically."
       - uses: actions/checkout@v4
-      - run: mkdir build && cp index.html build/
+        if: env.READY == 'true'
+      - name: Collect the game files
+        if: env.READY == 'true'
+        run: mkdir build && cp index.html build/
       - uses: manleydev/butler-publish-itchio-action@master
+        if: env.READY == 'true'
         env:
           BUTLER_CREDENTIALS: ${{ secrets.BUTLER_CREDENTIALS }}
           CHANNEL: html5
-          ITCH_USER: your-itch-username   # change this
-          ITCH_GAME: night-shift          # the end of your game's itch.io URL
+          ITCH_USER: ${{ vars.ITCH_USER }}
+          ITCH_GAME: ${{ vars.ITCH_GAME || 'night-shift' }}
           PACKAGE: build
