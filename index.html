@@ -107,7 +107,6 @@ h1 span{color:var(--acc)}
 </header>
 
 <main class="band" style="padding-top:0"><div class="wrap" id="app"></div></main>
-<footer class="band" style="padding-top:0"><p class="wrap" style="color:var(--mut);font-size:16px;max-width:1120px">This is a work of fiction. Any resemblance to actual persons, companies or events is purely coincidental.</p></footer>
 
 <style>
 /* avatar maker */
@@ -783,8 +782,7 @@ function buildGame(){
    <div class="sortov" id="sortov" hidden></div><div class="panel" id="panel" hidden></div>
    <div class="over" id="over" hidden></div>
    <button class="btn alt pbtn" id="pbtn" aria-label="Pause">II</button><div class="pause" id="pause" hidden><div class="pausebox" id="pbox"></div></div>
-   <div class="fade on" id="fade"></div></div>
-  <p class="help">Move with the arrow keys or WASD, or tap where you want to go. E, Space or the orange button to act and to advance text. P to pause.</p>`;
+   <div class="fade on" id="fade"></div></div>`;
   W={on:true,me:{x:0,y:0,path:[],mv:false,face:1},actors:[],T:0,last:0,cut:false,dlg:false,panel:false,paused:false,boxes:[0,60,130,190,250,310],noVest:false,phase:'',map:''};
   const cv=$('cv');
   cv.addEventListener('pointerdown',e=>{if(W.cut||W.dlg||W.panel||W.paused||(R&&R.mode!=='cages')||RP)return;const w=toWorld(e);W.me.path=plan(w);W.me.free=false;W.me.onArrive=null;W.want=null;
