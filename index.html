@@ -13,17 +13,19 @@
 <meta name="apple-mobile-web-app-title" content="Night Shift">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"NS Euro";src:local("Arial"),local("Helvetica"),local("Roboto"),local("DejaVu Sans"),local("Segoe UI");unicode-range:U+20AC}
+
 /* VOICE: tired night-shift humour, warm about people, a rags-to-CEO story
    IDEA: a 16-bit RPG set in a parcel warehouse; vest colours are the levels
    PICTURE: the pixel world itself: room, street, sorting hall, with RPG dialogue boxes
-   COLOUR/TYPE: night navy and steel, safety orange, vest colours; Pixelify Sans + VT323
+   COLOUR/TYPE: night navy and steel, safety orange, vest colours; Pixelify Sans + "NS Euro","Pixelify Sans"
    LAYOUT: title + status strip, the game stage, a goal line and controls */
 :root{color-scheme:dark;--bg:#0f1218;--pan:#1a1f29;--line:#323a48;--ink:#f1ede4;--mut:#9aa4b2;--acc:#ff7a1a;--bad:#ff5a5a;--ok:#62d69e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.2 VT323,ui-monospace,monospace;overflow-x:clip}
-h1,h2,h3,h4,.btn{font-family:"Pixelify Sans",VT323,monospace;font-weight:700;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 "NS Euro","Pixelify Sans",system-ui,sans-serif;overflow-x:clip;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
+h1,h2,h3,h4,.btn{font-family:"NS Euro","Pixelify Sans","NS Euro","Pixelify Sans",monospace;font-weight:700;line-height:1.05;margin:0}
 .band{padding:clamp(14px,2.5vw,28px) max(3vw,12px)}
 .wrap{max-width:1120px;margin:0 auto}
 canvas.spr,#cv{image-rendering:pixelated;image-rendering:crisp-edges}
@@ -64,9 +66,9 @@ body.playing>footer{display:none}
  body.playing .stage{border-width:2px;box-shadow:inset 0 0 0 1px var(--line)}
  body.playing .dlg{left:6px;right:6px;bottom:6px;padding:8px 10px;gap:8px}
  body.playing .dlg .pic{width:44px;height:72px}body.playing .dlg .pic canvas{width:36px;height:72px}
- body.playing .dtx p{font-size:20px;min-height:0}
+ body.playing .dtx p{font-size:16px;min-height:0}
  body.playing .act{right:6px;bottom:6px}
- body.playing .toast{left:6px;top:6px}
+ body.playing .toast{font-size:15px;line-height:1.35;left:6px;top:6px}
  body.playing .sortov{padding:6px;gap:10px}
  body.playing .k{min-height:66px}
 }
@@ -93,8 +95,8 @@ h1 span{color:var(--acc)}
 .sub{color:var(--mut);margin:4px 0 0}
 .hud{display:flex;flex-wrap:wrap;gap:8px}
 .st{padding:4px 10px;min-width:76px}
-.st span{font-size:16px;color:var(--mut);display:block}
-.st b{display:flex;align-items:center;gap:6px;font:700 19px/1.2 "Pixelify Sans";white-space:nowrap}
+.st span{font-size:12px;color:var(--mut);display:block}
+.st b{display:flex;align-items:center;gap:6px;font:700 19px/1.2 "NS Euro","Pixelify Sans";white-space:nowrap}
 .st b.neg{color:var(--bad)}
 .vs{width:12px;height:12px;flex:none;border:2px solid #000;display:inline-block}
 </style>
@@ -111,19 +113,34 @@ h1 span{color:var(--acc)}
 /* avatar maker */
 .card{position:relative;max-width:820px;margin:0 auto;padding:clamp(20px,4vw,40px)}
 .card::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:repeating-linear-gradient(90deg,var(--acc) 0 12px,#0a0c10 12px 24px)}
-.card .when{color:var(--acc);font:700 16px "Pixelify Sans"}
+.card .when{color:var(--acc);font:700 16px "NS Euro","Pixelify Sans"}
 .card h2{font-size:clamp(28px,4vw,40px);margin:6px 0 16px}
 .card p{max-width:60ch;margin:0 0 12px}
+.shcat{margin:14px 0 6px;font-size:18px;color:var(--acc)}
+body.onmenu>header{display:none}
+.mainmenu{margin-top:4vh;text-align:center;max-width:620px}
+.mainmenu .logo{font-size:clamp(44px,9vw,76px);text-shadow:4px 4px 0 #000;margin:6px 0 10px}.mainmenu .logo span{color:var(--acc)}
+.vests{display:flex;justify-content:center;gap:8px;margin:0 0 20px}.vests canvas{width:32px;height:64px}
+.menu{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 auto}
+.menu .btn{width:min(320px,100%);font-size:20px;min-height:52px}
+.menutext{text-align:left;max-width:560px;margin:0 auto 16px}.menutext h3{font-size:24px;margin-bottom:8px}.menutext p{margin:0 0 10px;font-size:16px;line-height:1.45}
+.fine{margin:20px 0 0!important;font-size:13px;color:var(--mut)}
+.pbtn{position:absolute;right:8px;top:8px;z-index:5;width:40px;height:40px;padding:0;font-size:16px;min-height:0}
+.pausebox{background:#121722;border:4px solid #8fa3c0;box-shadow:0 0 0 3px #0a0c10,6px 6px 0 #000;padding:18px 20px;max-width:min(520px,92%);max-height:92%;overflow:auto;text-align:center}
+.pausebox .menu .btn{width:min(280px,100%)}
+.pausebox .menutext{margin-top:6px}
+.saved{color:var(--ok);font-size:14px;min-height:1.4em;margin:8px 0 0}
+@media (max-height:560px){.mainmenu{margin-top:0;padding:12px 16px}.mainmenu .when{display:none}.mainmenu .logo{font-size:40px;margin:2px 0 6px}.vests{margin-bottom:10px}.vests canvas{width:22px;height:44px}.menu{flex-direction:row;flex-wrap:wrap;justify-content:center}.menu .btn{width:auto;min-height:44px;font-size:17px;padding:0 16px}.fine{margin-top:10px!important}body.onmenu .band{padding-top:8px}}
 .mk{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:560px){.mk{grid-template-columns:minmax(0,1fr)}.mk .pv{margin:0 auto}}
 .pv{width:180px;height:220px;display:grid;place-items:center;background:#0d1630;border:3px solid #0a0c10;box-shadow:inset 0 0 0 2px var(--line)}
 .pv canvas{width:108px;height:216px}
 .opt{margin-bottom:14px}
 .opt>span,.mk label{display:block;font-size:18px;color:var(--mut);margin-bottom:6px}
-.mk input{width:100%;max-width:280px;font:20px VT323;padding:8px 10px;border:3px solid #0a0c10;box-shadow:inset 0 0 0 2px var(--line);background:#0d1017;color:var(--ink);display:block;margin-top:4px}
+.mk input{width:100%;max-width:280px;font:17px "NS Euro","Pixelify Sans";padding:8px 10px;border:3px solid #0a0c10;box-shadow:inset 0 0 0 2px var(--line);background:#0d1017;color:var(--ink);display:block;margin-top:4px}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw button{width:44px;height:44px;border:3px solid #0a0c10;background:var(--c);box-shadow:3px 3px 0 #000}
-.sw button.txt{width:auto;padding:0 12px;background:#2a3140;font:18px VT323}
+.sw button.txt{width:auto;padding:0 12px;background:#2a3140;font:15px "NS Euro","Pixelify Sans"}
 .sw button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 
@@ -131,34 +148,35 @@ h1 span{color:var(--acc)}
 /* game */
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:stretch}
 .goal{flex:1 1 260px;padding:5px 12px;background:#24190f;box-shadow:inset 0 0 0 2px #7a3e10,4px 4px 0 #000}
-.goal span{font-size:16px;color:#e9b98a;display:block}.goal b{font:20px/1.15 VT323;color:#fff3e4}
+.goal span{font-size:12px;color:#e9b98a;display:block}.goal b{font:16px/1.25 "NS Euro","Pixelify Sans";color:#fff3e4}
 .stage{position:relative;height:clamp(360px,66vh,640px);overflow:hidden;background:#05070a;border:3px solid #0a0c10;box-shadow:inset 0 0 0 2px var(--line),5px 5px 0 #000;touch-action:none;user-select:none;-webkit-user-select:none}
 #cv{position:absolute;left:0;top:0;display:block}
+#lbl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .toast{position:absolute;left:10px;top:10px;max-width:min(440px,calc(100% - 20px));background:#10141c;border:3px solid #e8e2d4;box-shadow:0 0 0 3px #0a0c10,5px 5px 0 #000;padding:6px 10px;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none;z-index:4}
 .toast.show{opacity:1;transform:none}
-.toast b{display:block;font:700 14px "Pixelify Sans";color:var(--acc)}
+.toast b{display:block;font:700 14px "NS Euro","Pixelify Sans";color:var(--acc)}
 .act{position:absolute;right:10px;bottom:10px;z-index:4}
 [hidden]{display:none!important}
 .dlg{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;display:flex;gap:12px;align-items:flex-start;background:#10141c;border:4px solid #e8e2d4;box-shadow:0 0 0 3px #0a0c10,6px 6px 0 #000;padding:12px 14px;max-height:calc(100% - 20px);overflow:auto;cursor:pointer}
 .dlg .pic{flex:none;width:60px;height:96px;background:#1d2433;border:3px solid #0a0c10;display:grid;place-items:center}
 .dlg .pic canvas{width:48px;height:96px}
 .dtx{flex:1;min-width:0}
-.dtx b{display:block;font:700 18px "Pixelify Sans";color:var(--acc);margin-bottom:2px}
-.dtx p{margin:0;font-size:23px;line-height:1.2;color:#f3efe6;min-height:2.4em;max-width:68ch}
+.dtx b{display:block;font:700 18px "NS Euro","Pixelify Sans";color:var(--acc);margin-bottom:2px}
+.dtx p{margin:0;font-size:18px;line-height:1.4;color:#f3efe6;min-height:2.4em;max-width:68ch}
 .dlg.nar .dtx p{color:#cfd8e6;font-style:italic}
 .dlg .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .more{position:absolute;right:14px;bottom:8px;color:var(--acc);font-style:normal;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .slip{display:grid;gap:2px;margin-top:8px;max-width:420px}
 .slip div{display:flex;justify-content:space-between;gap:12px;border-bottom:2px dotted #3a4252;padding:1px 0}
-.slip b{color:inherit;font:20px VT323;margin:0;white-space:nowrap}
+.slip b{color:inherit;font:16px "NS Euro","Pixelify Sans";margin:0;white-space:nowrap}
 .pos{color:var(--ok)!important}.minus{color:var(--bad)!important}
 .fade{position:absolute;inset:0;background:#000;z-index:9;opacity:0;pointer-events:none;transition:opacity .45s steps(5)}
 .fade.on{opacity:1;pointer-events:auto}
 .over{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:#05070ae6;text-align:center;padding:20px}
 .over h2{font-size:clamp(32px,5vw,52px);text-shadow:3px 3px 0 #000;color:var(--acc)}
 .over p{max-width:44ch;margin:10px auto 16px}
-.help{color:var(--mut);font-size:18px;margin-top:10px}
+.help{color:var(--mut);font-size:14px;margin-top:10px}
 /* laptop */
 .panel{position:absolute;inset:10px;z-index:7;background:#121722;border:4px solid #8fa3c0;box-shadow:0 0 0 3px #0a0c10,6px 6px 0 #000;display:flex;flex-direction:column}
 .ptop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;background:#1e2738;border-bottom:3px solid #0a0c10}
@@ -171,7 +189,7 @@ h1 span{color:var(--acc)}
 .lad{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}
 .lad li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;padding:4px 10px;background:#0d1017;border:2px solid #262d3a}
 .lad li canvas{width:24px;height:48px;justify-self:center}
-.lad li b{font:700 17px "Pixelify Sans";display:block}
+.lad li b{font:700 17px "NS Euro","Pixelify Sans";display:block}
 .lad li span{font-size:17px;color:var(--mut)}
 .lad li.now{border-color:var(--acc);background:#24190f}
 .lad li.done{opacity:.55}
@@ -188,9 +206,9 @@ details{border-top:2px dotted #2e3646;padding:4px 0}
 summary{cursor:pointer;font-size:19px}
 details p{color:#d8dee8!important;font-size:19px!important;margin:4px 0!important}
 .it{padding:10px 12px;background:#0d1017;border:2px solid #262d3a;display:flex;flex-direction:column;gap:6px}
-.it b{font:700 19px "Pixelify Sans"}.it span{font-size:18px;color:var(--mut);flex:1}
+.it b{font:700 19px "NS Euro","Pixelify Sans"}.it span{font-size:18px;color:var(--mut);flex:1}
 .pfoot{margin-top:18px;color:var(--mut);font-size:17px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-.pfoot button{background:none;border:0;color:var(--mut);text-decoration:underline;padding:8px 0;font:17px VT323}
+.pfoot button{background:none;border:0;color:var(--mut);text-decoration:underline;padding:8px 0;font:14px "NS Euro","Pixelify Sans"}
 .pause{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#05070ad9;text-align:center}
 /* sorting */
 .sortov{position:absolute;inset:0;z-index:5;background:#0b0e13;display:flex;flex-direction:column;gap:8px;padding:10px}
@@ -203,34 +221,34 @@ details p{color:#d8dee8!important;font-size:19px!important;margin:4px 0!importan
 .pk::before{content:"";position:absolute;left:44%;top:0;bottom:0;width:12%;background:#e2c48e}
 .pk.dmg{background:#8a6440;box-shadow:inset 0 -5px 0 #6c4c2e;clip-path:polygon(0 12%,25% 12%,25% 0,100% 0,100% 100%,0 100%,0 60%,8% 60%,8% 40%,0 40%)}
 .pk.dmg::after{content:"";position:absolute;right:16%;bottom:14%;width:26%;height:26%;background:#4a2e16}
-.pk.ex em{position:absolute;left:0;right:0;top:2px;font:700 10px/12px "Pixelify Sans";font-style:normal;text-align:center;background:#e23b2e;color:#fff}
+.pk.ex em{position:absolute;left:0;right:0;top:2px;font:700 10px/12px "NS Euro","Pixelify Sans";font-style:normal;text-align:center;background:#e23b2e;color:#fff}
 .lb{position:relative;z-index:1;background:#f7f5ef;color:#15181d;padding:0 3px;text-align:center;line-height:1;border:2px solid #0a0c10}
-.lb b{display:block;font:700 15px/1 "Pixelify Sans"}.lb b.pc{font:18px/1 VT323;white-space:nowrap}
-.lb i{display:block;font:14px/1 VT323;font-style:normal;color:#444;white-space:nowrap}
+.lb b{display:block;font:700 15px/1 "NS Euro","Pixelify Sans"}.lb b.pc{font:14px/1 "NS Euro","Pixelify Sans";white-space:nowrap}
+.lb i{display:block;font:11px/1.1 "NS Euro","Pixelify Sans";font-style:normal;color:#444;white-space:nowrap}
 .pk.on{outline:4px solid var(--acc);outline-offset:3px}
 .pk.drop{transition:transform .36s steps(6),opacity .36s steps(6);opacity:0}
 .stress{position:absolute;left:10px;top:8px;width:min(180px,42%)}
 .stress span{font-size:17px;color:var(--mut)}
 .stress div{height:12px;background:#05070a;border:2px solid #0a0c10;box-shadow:inset 0 0 0 1px var(--line);margin-top:2px}
 .stress i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#f2c230 0 6px,#ff5a5a 6px 12px)}
-.fb{position:absolute;left:50%;top:20%;transform:translate(-50%,0);font:700 22px "Pixelify Sans";white-space:nowrap;opacity:0;pointer-events:none;text-shadow:3px 3px 0 #000}
+.fb{position:absolute;left:50%;top:20%;transform:translate(-50%,0);font:700 22px "NS Euro","Pixelify Sans";white-space:nowrap;opacity:0;pointer-events:none;text-shadow:3px 3px 0 #000}
 .fb.show{opacity:1}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
 .keys{display:grid;gap:6px}
 .scanwrap{position:relative;flex:1;min-height:170px;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:12px}
 @media(max-width:600px){.scanwrap{grid-template-columns:minmax(0,1fr)}}
-.sheet{background:#f3efe6;color:#1a1d22;border:3px solid #0a0c10;box-shadow:4px 4px 0 #000;padding:8px 10px;font-size:19px;overflow:auto}
-.sheet>b{display:block;font:700 16px "Pixelify Sans";margin-bottom:4px}
+.sheet{background:#f3efe6;color:#1a1d22;border:3px solid #0a0c10;box-shadow:4px 4px 0 #000;padding:8px 10px;font-size:15px;overflow:auto}
+.sheet>b{display:block;font:700 16px "NS Euro","Pixelify Sans";margin-bottom:4px}
 .sheet div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2px dotted #c9c2b4;padding:2px 0}
-.sheet i{flex:none;font:700 15px "Pixelify Sans";font-style:normal;background:var(--c);color:#0a0c10;padding:0 5px;border:2px solid #0a0c10;min-width:44px;text-align:center}
+.sheet i{flex:none;font:700 15px "NS Euro","Pixelify Sans";font-style:normal;background:var(--c);color:#0a0c10;padding:0 5px;border:2px solid #0a0c10;min-width:44px;text-align:center}
 .scanpc{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;background:#181d26;border:3px solid #0a0c10;box-shadow:inset 0 0 0 2px var(--line);padding:34px 12px 12px}
-.slabel{background:#fff;color:#111;border:3px solid #0a0c10;box-shadow:5px 5px 0 #000;padding:8px 12px;min-width:min(300px,100%);font-size:20px;line-height:1.1;display:flex;flex-direction:column}
-.slabel small{font-size:15px;color:#666}.slabel b{font:700 20px "Pixelify Sans"}
-.slabel strong{font:700 26px "Pixelify Sans";margin-top:4px}.slabel strong.smudge{color:#8a8a8a;filter:blur(.6px)}
+.slabel{background:#fff;color:#111;border:3px solid #0a0c10;box-shadow:5px 5px 0 #000;padding:8px 12px;min-width:min(300px,100%);font-size:16px;line-height:1.25;display:flex;flex-direction:column}
+.slabel small{font-size:15px;color:#666}.slabel b{font:700 20px "NS Euro","Pixelify Sans"}
+.slabel strong{font:700 26px "NS Euro","Pixelify Sans";margin-top:4px}.slabel strong.smudge{color:#8a8a8a;filter:blur(.6px)}
 .slabel em{display:block;height:16px;margin-top:6px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 8px)}
-.squeue{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--mut)}
+.squeue{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
 .squeue div{display:flex;gap:3px}.squeue i{width:14px;height:14px;border:2px solid #0a0c10;background:#2a3039}.squeue i.f{background:#c08a52}
 .rtop{display:flex;align-items:center;gap:12px}
-.rtop b{font:700 20px "Pixelify Sans";white-space:nowrap}
+.rtop b{font:700 20px "NS Euro","Pixelify Sans";white-space:nowrap}
 .rtime{flex:1;height:14px;background:#05070a;border:2px solid #0a0c10;box-shadow:inset 0 0 0 1px var(--line)}
 .rtime i{display:block;height:100%;width:100%;background:repeating-linear-gradient(90deg,#8b5cf6 0 8px,#a98af8 8px 16px)}
 .rcard{position:relative;flex:1;min-height:150px;display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:18px;align-items:center;padding:14px 18px;background:#181d26;border:3px solid #0a0c10;box-shadow:inset 0 0 0 2px var(--line)}
@@ -238,18 +256,18 @@ details p{color:#d8dee8!important;font-size:19px!important;margin:4px 0!importan
 .rbox{position:relative;width:150px;height:110px;margin:auto;background:#c08a52;border:4px solid #3a2410;box-shadow:inset 0 -10px 0 #9a6a3a,inset 0 4px 0 #dcae78,5px 5px 0 #000}
 .rbox::before{content:"";position:absolute;left:44%;top:0;bottom:0;width:12%;background:#e2c48e}
 .rbox i{position:absolute;left:30%;top:28%;width:40%;height:34%;background:#f7f5ef;border:3px solid #0a0c10}
-.rbox.lost i::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:700 26px "Pixelify Sans";color:#ff5a5a;font-style:normal}
+.rbox.lost i::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:700 26px "NS Euro","Pixelify Sans";color:#ff5a5a;font-style:normal}
 .rbox.torn{clip-path:polygon(0 0,62% 0,70% 18%,78% 0,100% 0,100% 100%,0 100%,0 58%,12% 50%,0 42%)}
 .rbox.torn i{transform:rotate(-12deg)}
 .rbox.smashed{height:84px;background:#9a6a3a;clip-path:polygon(0 18%,22% 0,48% 12%,70% 2%,100% 20%,96% 100%,4% 100%)}
 .rbox.smashed i{background:#7fc4ff;border-color:#2a4a6a;clip-path:polygon(0 0,40% 30%,100% 0,70% 60%,100% 100%,30% 70%,0 100%)}
-.rclue span{display:block;font:700 18px "Pixelify Sans";color:var(--acc);margin-bottom:6px}
-.rclue p{margin:0;font-size:25px;line-height:1.2;max-width:40ch}
+.rclue span{display:block;font:700 18px "NS Euro","Pixelify Sans";color:var(--acc);margin-bottom:6px}
+.rclue p{margin:0;font-size:20px;line-height:1.2;max-width:40ch}
 .rkeys{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
 .k{display:flex;flex-direction:column;align-items:flex-start;min-height:52px;padding:4px 8px;background:#1e2430;border:3px solid #0a0c10;border-top:6px solid var(--c);box-shadow:3px 3px 0 #000;text-align:left}
 .k:active{transform:translate(2px,2px);box-shadow:none}
-.k kbd{font:16px VT323;color:var(--mut)}
-.k b{font:700 18px/1 "Pixelify Sans";color:var(--c)}
+.k kbd{font:12px "NS Euro","Pixelify Sans";color:var(--mut)}
+.k b{font:700 18px/1 "NS Euro","Pixelify Sans";color:var(--c)}
 .k span{font-size:16px;color:var(--mut);line-height:1}
 @media(max-width:640px){.k span{display:none}.k{align-items:center}}
 </style>
@@ -262,93 +280,93 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const eur=n=>(n<0?'−':'')+'€'+Math.abs(Math.round(n)).toLocaleString('en-GB');
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const RENT=450,FOOD=12,BUS=4,HALF=36,BREAK=40;
+const RENT=450,FOOD=14,BUS=4,HALF=36,BREAK=40,UTIL=40;
 
 /* ================= story data ================= */
 const RANKS=[
  {n:'New sorter',v:'#8fd3ff',vn:'Light-blue vest',w:96},
  {n:'Sorter',v:'#2f6fe0',vn:'Blue vest',w:110,rep:0,need:[g=>g.day>7,'Finish your first week (it comes automatically)']},
  {n:'Support',v:'#8b5cf6',vn:'Purple vest',w:135,rep:100,need:[g=>(g.supShifts||0)>=3,'Three extra shifts at Support']},
- {n:'Team leader',v:'#f5c518',vn:'Yellow vest',w:170,rep:180,need:[g=>g.fr.marko>=3,'Marek vouches for you (friendship 3)']},
+ {n:'Team leader',v:'#f5c518',vn:'Yellow vest',w:170,rep:180,need:[g=>g.fr.marko>=3,'Bogdan vouches for you (friendship 3)']},
  {n:'Manager',v:'#e03131',vn:'Red vest',w:250,rep:280,cost:1500},
  {n:'Site director',v:'#4a505a',suit:1,vn:'Grey suit',w:380,rep:400,cost:3000,need:[g=>cnt(g,3)>=4,'Four coworkers at friendship 3']},
  {n:'CEO',v:'#1b1d22',suit:1,vn:'Black suit',w:0,rep:540,need:[g=>cnt(g,5)>=5,'Five coworkers at friendship 5']}];
 const PROMO=['',
  'A blue vest and a permanent contract. For the first time, the vest actually fits.',
- 'Purple vest. Joost signed off on it himself: "Three shifts and no complaints. That never happens." Now they call you when a belt jams or a parcel goes missing.',
- 'Yellow vest and a radio. Marek vouched for you, but he will never admit it. Belt 3 is yours, and Jan, Moe and Sanne add you to the team leaders\' group chat. It is mostly memes.',
+ 'Purple vest. Wim signed off on it himself: "Three shifts and no complaints. That never happens." Now they call you when a belt jams or a parcel goes missing.',
+ 'Yellow vest and a radio. Bogdan vouched for you, but he will never admit it. Belt 3 is yours, and Henk, Tariq and Fleur add you to the team leaders\' group chat. It is mostly memes.',
  'Red vest. The yellows come to you now. The management course cost you a weekend in an airport hotel.',
  'No more vests. A grey suit, the whole site, and a parking space with your name on it.'];
 
 /* Coworkers: placeholder characters, ready to be swapped for real stories */
 const PEOPLE=[
- {id:'marko',name:'Marek',meet:1,v:'#2f6fe0',st:113,seat:[329,224],perk:['Old-school tips','Mistakes stress you 15% less. 30% at friendship 4.'],look:{skin:'#e8c4a0',hair:'#a3a3a3',style:2},desc:'54, from Gdańsk. Twelve years on the belt. Blue vest by choice.',
-  hi:'"You\'re the new one? Marek. Clock in first, then come to belt 3. I\'ll show you how it works."',
+ {id:'marko',name:'Bogdan',meet:1,v:'#2f6fe0',st:113,seat:[329,224],perk:['Old-school tips','Mistakes stress you 15% less. 30% at friendship 4.'],look:{skin:'#e8c4a0',hair:'#a3a3a3',style:2},desc:'54, from Gdańsk. Twelve years on the belt. Blue vest by choice.',
+  hi:'"You\'re the new one? Bogdan. Clock in first, then come to belt 3. I\'ll show you how it works."',
   work:'"Later. On the break. The leader is watching."',
   ch:[['The electrician','Back in Poland he was an electrician. He came "for one year, to save some money". That was twelve years ago.'],
       ['The daughter','Every month he sends money to his daughter, who is studying medicine. She thinks her dad is a "logistics manager". He doesn\'t correct her.'],
       ['Three times no','They have offered him the yellow vest three times. He said no every time. "Down here I know what I\'m doing. Up there they only know numbers. If you go up, don\'t forget who taught you to read labels."']],
   chat:['He eats the same cheese sandwich he has eaten every night for twelve years. He gives you half.','He shows you how to stand so your back doesn\'t hurt. It works.']},
- {id:'ruxa',name:'Ruxa',meet:2,v:'#2f6fe0',st:153,seat:[329,254],perk:['Fast hands','The belt feels 5% slower. 10% at friendship 4.'],look:{skin:'#f0cfb0',hair:'#3a2418',style:1},desc:'31, from Iași. The fastest hands on the shift.',
-  hi:'"Hi! Ruxa. You\'re on Marek\'s belt? Lucky. He\'s the best teacher in the building."',
+ {id:'ruxa',name:'Ilinca',meet:2,v:'#2f6fe0',st:153,seat:[329,254],perk:['Fast hands','The belt feels 5% slower. 10% at friendship 4.'],look:{skin:'#f0cfb0',hair:'#3a2418',style:1},rival:'ayse',desc:'31, from Iași. The fastest hands on the shift. Still angry that Leyla got the purple vest she wanted.',
+  hi:'"Hi! Ilinca. You\'re on Bogdan\'s belt? Lucky. He\'s the best teacher in the building."',
   work:'"No time, three parcels for Rotterdam. On the break!"',
   ch:[['Two jobs','Mornings she cleans offices, nights she is here. She sleeps on the bus in between.'],
       ['Dutch on her phone','On every break she does a Dutch lesson in an app. A 400-day streak. She has never missed one.'],
       ['The bakery','She wants to open her own bakery, with her grandmother\'s bread. She has saved half the money. She brings you a piece to try. It is the best bread you have ever had.']],
   chat:['She falls asleep in three seconds with her head on the table. You wake her before the bell.','She corrects a Dutch word you have been mispronouncing all week.']},
- {id:'shila',name:'Shyla',meet:3,v:'#2f6fe0',st:193,seat:[431,224],rival:'vira',look:{skin:'#c68e63',hair:'#140c08',style:1},desc:'The fastest scanner on the floor. Has zero patience for slow people, and especially for Veera.',
+ {id:'shila',name:'Nadia',meet:3,v:'#2f6fe0',st:193,seat:[431,224],rival:'vira',look:{skin:'#c68e63',hair:'#140c08',style:1},desc:'The fastest scanner on the floor. Has zero patience for slow people, and especially for Pippa.',
   perk:['Speed bonus','Your per-parcel bonus is 20% higher. 40% at friendship 4.'],
-  hi:'"Shyla. You\'re next to me? Good. Keep up and we\'ll get along. Don\'t be like Veera."',
-  work:'"Can\'t talk. Veera already sent three parcels to the wrong city and it\'s not even midnight."',
+  hi:'"Nadia. You\'re next to me? Good. Keep up and we\'ll get along. Don\'t be like Pippa."',
+  work:'"Can\'t talk. Pippa already sent three parcels to the wrong city and it\'s not even midnight."',
   ch:[['The record','She holds the hall record: 1,240 parcels in one shift. The printout is taped inside her locker.'],
       ['Why so fast','By day she does clothing alterations at home, paid per piece. Every minute is money. She can\'t stand watching minutes leak away.'],
-      ['Soft spot','Tonight she caught one of Veera\'s mistakes before the leader saw it, and fixed it. "Don\'t tell her. She\'ll think we\'re friends."']],
+      ['Soft spot','Tonight she caught one of Pippa\'s mistakes before the leader saw it, and fixed it. "Don\'t tell her. She\'ll think we\'re friends."']],
   chat:['She times how fast she eats her sandwich. Four minutes. A personal best.','She shows you her scanning trick: thumb on the label, eyes already on the next box.']},
- {id:'vira',name:'Veera',meet:4,v:'#8fd3ff',st:273,seat:[358,254],rival:'shila',look:{skin:'#ecc6a4',hair:'#8a3a2a',style:3},desc:'Slow, a bit messy, always cheerful. Somehow never gets fired. Shyla cannot stand her.',
-  perk:['Overflow rescue','Once per half, Veera grabs a parcel before it hits the overflow. Twice at friendship 4.'],
-  hi:'"Hiii, I\'m Veera! Don\'t listen to whatever Shyla told you about me. Okay, some of it is true."',
-  work:'"Shh. If Shyla sees me chatting she\'ll tell the leader. Again."',
-  ch:[['No hurry','Veera says the parcels will still be there in five minutes. Technically, she is right.'],
+ {id:'vira',name:'Pippa',meet:4,v:'#8fd3ff',st:273,seat:[358,254],rival:'shila',look:{skin:'#ecc6a4',hair:'#8a3a2a',style:3},desc:'Slow, a bit messy, always cheerful. Somehow never gets fired. Nadia cannot stand her.',
+  perk:['Overflow rescue','Once per half, Pippa grabs a parcel before it hits the overflow. Twice at friendship 4.'],
+  hi:'"Hiii, I\'m Pippa! Don\'t listen to whatever Nadia told you about me. Okay, some of it is true."',
+  work:'"Shh. If Nadia sees me chatting she\'ll tell the leader. Again."',
+  ch:[['No hurry','Pippa says the parcels will still be there in five minutes. Technically, she is right.'],
       ['Night owl','By day she paints, big canvases in a tiny flat. She works nights for the rent. Her vest has paint on it.'],
-      ['The truth about Shyla','"Shyla trained me, my first week. She was so patient. Then something changed. I think she\'s just tired."']],
+      ['The truth about Nadia','"Nadia trained me, my first week. She was so patient. Then something changed. I think she\'s just tired."']],
   chat:['She has lost her gloves again. You lend her yours. She loses those too.','She shows you photos of her paintings. One of them is the belt, at night, and it is beautiful.']},
- {id:'joost',name:'Joost',dept:'support',meet:99,v:'#8b5cf6',sup:[62,92],look:{skin:'#f2cfae',hair:'#d8d4cc',style:0},desc:'61, runs Support. Has seen every way a parcel can die.',
+ {id:'joost',name:'Wim',dept:'support',meet:99,v:'#8b5cf6',sup:[62,92],look:{skin:'#f2cfae',hair:'#d8d4cc',style:0},desc:'61, runs Support. Has seen every way a parcel can die.',
   perk:['Lost and found pay','Support shifts pay 20% more. 40% at friendship 4.'],
-  hi:'"Joost. Support. If it\'s broken, lost or ticking, it comes to me. You read labels? Good. Here you read clues."',work:'"Desk first, stories later."',
+  hi:'"Wim. Support. If it\'s broken, lost or ticking, it comes to me. You read labels? Good. Here you read clues."',work:'"Desk first, stories later."',
   ch:[['Thirty years','He started when parcels were tied with string. He keeps a drawer of things nobody ever claimed: a wedding dress, a prosthetic leg, a love letter from 1998.'],
       ['The letter','He kept the 1998 letter because he could never find its owner. Every year he tries again. Every year, nothing.'],
       ['Retirement','He retires next spring. He asks if you would look after the drawer.']],
   chat:['He shows you how to read a postmark like a fingerprint.','He makes coffee that could strip paint. You drink it anyway.']},
- {id:'mei',name:'Mei',dept:'support',meet:99,v:'#8b5cf6',sup:[156,90],look:{skin:'#f0d2b0',hair:'#101014',style:0},desc:'33, the parcel detective. Finds what everyone else gave up on.',
+ {id:'mei',name:'Lin',dept:'support',meet:99,v:'#8b5cf6',sup:[156,90],look:{skin:'#f0d2b0',hair:'#101014',style:0},desc:'33, the parcel detective. Finds what everyone else gave up on.',
   perk:['Detective','More time at the repair desk: +10 seconds. +20 at friendship 4.'],
-  hi:'"Mei. I find lost things. Parcels, mostly. Sometimes people."',work:'"Busy. A cello went missing again."',
+  hi:'"Lin. I find lost things. Parcels, mostly. Sometimes people."',work:'"Busy. A cello went missing again."',
   ch:[['The cello','Her proudest find: a cello, lost for three weeks, found on a Groningen pallet under 200 kilos of cat litter.'],
       ['Before','She used to be a police officer in Rotterdam. She does not talk about why she left. She does talk about how much she likes it here.'],
       ['Small things','"Big parcels, nobody cares. The small ones are the important ones. Medicine. Rings. Ashes." She says it very quietly.']],
   chat:['She guesses what is inside three parcels by shaking them. She is right twice.','She teaches you the postcode of every city in the country. You remember four.']},
- {id:'denis',name:'Denis',meet:5,v:'#8fd3ff',st:313,seat:[402,224],perk:['Gossip','Texts you who leads tonight and their mood. At friendship 4 he also warns you about a broken belt, so you skip the bus fare.'],look:{skin:'#f3d2b5',hair:'#d9a948',style:0},desc:'23, local. Loud, funny, never stops talking.',
-  hi:'"Yo! Denis. Finally someone new. These guys only talk about parcels."',
-  work:'"Psst. On the break I\'ll tell you something about Jan. Big gossip."',
+ {id:'denis',name:'Ruben',meet:5,v:'#8fd3ff',st:313,seat:[402,224],perk:['Gossip','Texts you who leads tonight and their mood. At friendship 4 he also warns you about a broken belt, so you skip the bus fare.'],look:{skin:'#f3d2b5',hair:'#d9a948',style:0},rival:'ines',desc:'23, local. Loud, funny, never stops talking. Carmen thinks he is a walking rumour.',
+  hi:'"Yo! Ruben. Finally someone new. These guys only talk about parcels."',
+  work:'"Psst. On the break I\'ll tell you something about Henk. Big gossip."',
   ch:[['The clown','The only local on the night shift. Everyone assumes he is here for fun. Nobody asks.'],
-      ['The debts','His father\'s trucking company went bust two years ago. Denis is paying off the debts. The jokes are so nobody asks.'],
+      ['The debts','His father\'s trucking company went bust two years ago. Ruben is paying off the debts. The jokes are so nobody asks.'],
       ['The notebook','He shows you a crumpled notebook: rap lyrics, written on breaks. One is about the belt. It is actually good.']],
-  chat:['He does an impression of Jan. Half the canteen laughs, the other half watches the door.','He buys you a stroopwafel from the machine. It snapped in half.']},
- {id:'ayse',name:'Ayşe',meet:6,v:'#8b5cf6',st:393,seat:[431,254],perk:['First aid','Every correct parcel calms you down more. Twice as much at friendship 4.'],look:{skin:'#d9a77c',hair:'#1c120c',style:3},desc:'27, purple vest, support. Studies nursing by day.',
-  hi:'"I\'m Ayşe, support. If something hurts or something jams, you call me."',
+  chat:['He does an impression of Henk. Half the canteen laughs, the other half watches the door.','He buys you a stroopwafel from the machine. It snapped in half.']},
+ {id:'ayse',name:'Leyla',meet:6,v:'#8b5cf6',st:393,seat:[431,254],perk:['First aid','Every correct parcel calms you down more. Twice as much at friendship 4.'],look:{skin:'#d9a77c',hair:'#1c120c',style:3},rival:'ruxa',desc:'27, purple vest, support. Studies nursing by day. Ilinca has not spoken to her since the promotion.',
+  hi:'"I\'m Leyla, support. If something hurts or something jams, you call me."',
   work:'"If your wrist hurts, tighten the glove. See you on the break."',
   ch:[['Anatomy','On breaks she studies anatomy with a highlighter. She knows the name of every bone that hurts after a shift.'],
       ['Alone at 19','She came alone from Ankara at 19. Her first job was on this exact belt, in a light-blue vest.'],
       ['The last shift','She passed her exams. In three months she starts at a hospital. "I\'ll miss this noise. Don\'t tell anyone."']],
   chat:['She quizzes you on the bones of the hand. You know two.','She gives you a painkiller and tells you to drink more water.']},
- {id:'kofi',name:'Kofi',meet:7,v:'#2f6fe0',st:353,seat:[358,224],perk:['Canteen DJ','Breaks last a little longer. At friendship 4 you have time for a third chat.'],look:{skin:'#6b4228',hair:'#141010',style:2},desc:'38, from Kumasi. Sings while he sorts. Nobody has ever asked him to stop.',
-  hi:'"Kofi. If you hear singing, that is me. If you hear bad singing, that is Denis."',
+ {id:'kofi',name:'Emeka',meet:7,v:'#2f6fe0',st:353,seat:[358,224],perk:['Canteen DJ','Breaks last a little longer. At friendship 4 you have time for a third chat.'],look:{skin:'#6b4228',hair:'#141010',style:2},desc:'38, from Enugu. Sings while he sorts. Nobody has ever asked him to stop.',
+  hi:'"Emeka. If you hear singing, that is me. If you hear bad singing, that is Ruben."',
   work:'"Shh, I am in the zone. Break, my friend."',
-  ch:[['The bus driver','In Ghana he drove a bus for fifteen years. He still knows every pothole between Kumasi and Accra by heart.'],
+  ch:[['The bus driver','In Nigeria he drove a bus for fifteen years. He still knows every pothole between Enugu and Lagos by heart.'],
       ['Video calls','Every night at three he video calls his son, who is just waking up for school. Same joke every time. The boy laughs every time.'],
       ['The choir','On Sundays he leads a church choir in Amsterdam-Zuidoost. He invites you. "No talent needed. Only lungs."']],
   chat:['He teaches you the chorus of a song. You get one word right.','He shares fried plantain from a lunchbox that has seen things.']},
- {id:'ines',name:'Inés',meet:8,v:'#8fd3ff',st:433,seat:[402,254],perk:['Clean numbers','10% more reputation from good shifts. 20% at friendship 4.'],look:{skin:'#e6bf98',hair:'#4a2a18',style:3},desc:'29, from Valencia. An architect who sorts boxes instead of designing buildings.',
-  hi:'"Inés. Yes, I have a master\'s degree. No, it doesn\'t help with the labels."',
+ {id:'ines',name:'Carmen',meet:8,v:'#8fd3ff',st:433,seat:[402,254],perk:['Clean numbers','10% more reputation from good shifts. 20% at friendship 4.'],look:{skin:'#e6bf98',hair:'#4a2a18',style:3},rival:'denis',desc:'29, from Valencia. An architect who sorts boxes instead of designing buildings. Ruben once told the whole canteen she was fired from her old job. She was not.',
+  hi:'"Carmen. Yes, I have a master\'s degree. No, it doesn\'t help with the labels."',
   work:'"I\'m counting. Talk to me on the break."',
   ch:[['The degree','Six years of architecture school. Two hundred applications in the Netherlands. This place was the first yes.'],
       ['The sketchbook','On breaks she sketches the warehouse: the beams, the belts, the canteen. "Ugly buildings are honest," she says.'],
@@ -356,7 +374,7 @@ const PEOPLE=[
   chat:['She redesigns the canteen on a napkin. It looks great.','She complains about Dutch rents for the full fifteen minutes. You agree with every word.']}];
 /* Team leaders rotate every night. Each has a temper, and moods. */
 const LEADERS=[
- {key:'jan',name:'Jan',tag:'Strict',look:{skin:'#f1c9a5',hair:'#7a4a22',style:2},stress:1.2,brk:0,lateAfter:8,latePen:5,goodP:.12,badP:.35,pizzaP:.04,
+ {key:'jan',name:'Henk',tag:'Strict',look:{skin:'#f1c9a5',hair:'#7a4a22',style:2},stress:1.2,brk:0,lateAfter:8,latePen:5,goodP:.12,badP:.35,pizzaP:.04,
   about:'Strict. Mistakes stress you more, and coming back late from the break costs reputation.',
   hello:['"Clock in, vest on, belt. No chatting."','"Germany is early tonight. Move it."'],
   good:'"I\'m in a good mood. Don\'t ruin it. A perfect shift tonight, zero mistakes, gets a bonus from me."',
@@ -371,12 +389,12 @@ const LEADERS=[
   talk:{arrive:'"Clock in first. Then we talk."',toStation:'"Your spot. Now."',break:'"Fifteen minutes. Not sixteen."',back:'"What are you still doing here?"',leave:'"Go home. Sleep."',broken:'"Nothing to see here. Go home."'},
   sick:'"Noted." That is the whole message.',sickBroken:'"Belt is dead anyway. Lucky you."',
   peer:'"Colleague. Yellow suits you. Don\'t get soft."'},
- {key:'mo',name:'Moe',tag:'Relaxed',look:{skin:'#a86b45',hair:'#1c120c',style:0},stress:.8,brk:12,lateAfter:0,latePen:0,goodP:.35,badP:.1,pizzaP:.12,
+ {key:'mo',name:'Tariq',tag:'Relaxed',look:{skin:'#a86b45',hair:'#1c120c',style:0},stress:.8,brk:12,lateAfter:0,latePen:0,goodP:.35,badP:.1,pizzaP:.12,
   about:'Relaxed. Less pressure, longer breaks, and he never counts the minutes.',
   hello:['"Evening, evening. Coffee first if you need it."','"Chill night, hopefully. Clock in whenever."'],
   good:'"I\'m feeling great tonight. Do a perfect shift, zero mistakes, and I\'ll find you a bonus."',
   bad:'"Tired tonight. The baby didn\'t sleep. Just... don\'t make it complicated."',
-  pizza:'"I ordered pizza for the break. Don\'t tell Jan."',
+  pizza:'"I ordered pizza for the break. Don\'t tell Henk."',
   broken:'"Bad news, friend. The belt died. Technician comes in the morning. No shift, no pay. Hang around the canteen if you want."',
   lines:['No rush. Well. A bit of rush.','If the overflow fills up, we pretend we didn\'t see it. Kidding. Mostly.','Almost home. You\'re doing good.'],
   warn:['Hey, easy. That\'s a warning, but a friendly one.','Second warning, my friend. Breathe.','Sorry, I have to send you home. Get some sleep.'],
@@ -386,7 +404,7 @@ const LEADERS=[
   talk:{arrive:'"No stress. Clock in when you\'re ready."',toStation:'"Belt 3 is waiting. It always is."',break:'"Sit, eat, relax. That\'s an order. A soft one."',back:'"Whenever you\'re ready. Ideally now."',leave:'"Go home, sleep, eat something."',broken:'"Free night! Well. Unpaid night."'},
   sick:'"Feel better, friend! Soup, sleep, series."',sickBroken:'"Ha, good timing. The belt just died. Nobody works tonight."',
   peer:'"Welcome to the yellow club! We have snacks."'},
- {key:'sanne',name:'Sanne',tag:'Kind',look:{skin:'#f6d7bd',hair:'#e0b24a',style:1},stress:.9,brk:0,lateAfter:16,latePen:2,goodP:.5,badP:.08,pizzaP:.25,
+ {key:'sanne',name:'Fleur',tag:'Kind',look:{skin:'#f6d7bd',hair:'#e0b24a',style:1},stress:.9,brk:0,lateAfter:16,latePen:2,goodP:.5,badP:.08,pizzaP:.25,
   about:'Kind. Often in a good mood, sometimes brings pizza, and only gently minds lateness.',
   hello:['"Hi! So good to see you. Drink some water tonight, okay?"','"Hello hello! How are you holding up?"'],
   good:'"I have a good feeling about tonight. Zero mistakes and there\'s a bonus for you."',
@@ -401,36 +419,55 @@ const LEADERS=[
   talk:{arrive:'"Hi! Clock in and I\'ll see you on the floor."',toStation:'"Belt 3, the orange mat. You know it."',break:'"Have you eaten? Eat something."',back:'"Back to the belt, okay? Thank you!"',leave:'"Get home safe. Text someone when you\'re home."',broken:'"Stay for a tea if you like. It\'s free."'},
   sick:'"Oh no! Get well soon. Drink tea, okay? We\'ll miss you."',sickBroken:'"Don\'t worry at all, the belt broke anyway. Rest up!"',
   peer:'"You\'re a team leader now! I\'m so happy for you."'}];
-const BOSS={id:'boss',name:'Ms Fischer',v:'#e03131',look:{skin:'#efcfb4',hair:'#c9c2b8',style:3}};
+const BOSS={id:'boss',name:'Ms Brandt',v:'#e03131',look:{skin:'#efcfb4',hair:'#c9c2b8',style:3}};
 /* what each person leaves you with, once you know their whole story */
 const LESSONS={
- marko:'Marek gave twelve years to a belt so his daughter could become a doctor. Some people carry a whole family on their back and never once complain.',
- ruxa:'Ruxa sleeps four hours a night and still saves for a bakery. Dreams do not need much sleep. Just stubbornness.',
- shila:'Shyla counts every minute because every minute is money for the people she loves. Speed can be a kind of love.',
- vira:'Veera paints all day and sorts all night. She taught you that slow is not the same as lazy, and that kindness costs nothing.',
- denis:'Denis pays off his father\'s debts with a joke on his lips. The loudest people often carry the heaviest bags.',
- ayse:'Ayşe came here alone at nineteen and leaves as a nurse. Every vest in this building is a step on somebody\'s ladder.',
- kofi:'Kofi sings so his son can hear him laugh across an ocean. Distance does not end a family.',
- ines:'Inés took a job far beneath her degree and never let it make her smaller. Work does not decide who you are.',
- joost:'Joost has kept a stranger\'s love letter for decades, still hoping to deliver it. Small things matter enormously to someone.',
- mei:'Mei finds the small parcels: medicine, rings, ashes. Every box on the belt is somebody\'s life.'};
+ marko:'Bogdan gave twelve years to a belt so his daughter could become a doctor. Some people carry a whole family on their back and never once complain.',
+ ruxa:'Ilinca sleeps four hours a night and still saves for a bakery. Dreams do not need much sleep. Just stubbornness.',
+ shila:'Nadia counts every minute because every minute is money for the people she loves. Speed can be a kind of love.',
+ vira:'Pippa paints all day and sorts all night. She taught you that slow is not the same as lazy, and that kindness costs nothing.',
+ denis:'Ruben pays off his father\'s debts with a joke on his lips. The loudest people often carry the heaviest bags.',
+ ayse:'Leyla came here alone at nineteen and leaves as a nurse. Every vest in this building is a step on somebody\'s ladder.',
+ kofi:'Emeka sings so his son can hear him laugh across an ocean. Distance does not end a family.',
+ ines:'Carmen took a job far beneath her degree and never let it make her smaller. Work does not decide who you are.',
+ joost:'Wim has kept a stranger\'s love letter for decades, still hoping to deliver it. Small things matter enormously to someone.',
+ mei:'Lin finds the small parcels: medicine, rings, ashes. Every box on the belt is somebody\'s life.'};
 const ITEMS=[
- {id:'shoes',n:'Safety shoes',p:80,d:'Less pain, less pressure: mistakes stress you 30% less.'},
- {id:'bike',n:'Second-hand bike',p:150,d:'No more bus: save €4 a day, and walk faster in the hall.'},
- {id:'thermos',n:'Thermos of coffee',p:25,d:'More awake: the belt feels 8% slower.'}];
+ {id:'shoes',cat:'Work',n:'Safety shoes',p:80,d:'Less pain, less pressure: mistakes stress you 30% less.'},
+ {id:'thermos',cat:'Work',n:'Thermos of coffee',p:25,d:'More awake: the belt feels 8% slower.'},
+ {id:'gloves',cat:'Work',n:'Grip gloves',p:30,d:'Heavy cages and boxes stop slipping: the cage runner tires you 6 less.'},
+ {id:'headphones',cat:'Work',n:'One earbud',p:60,d:'Music in one ear, the leader in the other. Pressure builds 10% slower.'},
+ {id:'bike',cat:'Work',n:'Second-hand bike',p:150,d:'No more bus: save €4 a day, and walk faster in the hall.'},
+ {id:'jacket',cat:'Work',n:'Winter jacket',p:95,d:'The 05:00 ride home stops hurting. Every night shift tires you 4 less.'},
+ {id:'mattress',cat:'Home',n:'A real mattress',p:220,d:'Sleep restores 45 fatigue instead of 30. Your back sends a thank-you note.'},
+ {id:'curtains',cat:'Home',n:'Blackout curtains',p:45,d:'Sleeping in daylight, finally: sleep restores 8 more.'},
+ {id:'lamp',cat:'Home',n:'Warm lamp',p:35,d:'The room looks like someone lives here. Resting in the afternoon restores 5 more.'},
+ {id:'plant',cat:'Home',n:'A plant',p:15,d:'Something alive that is not Arya. Arya will try to eat it.'},
+ {id:'tower',cat:'Home',n:'Cat tower',p:90,d:'Arya gets a castle. Petting her calms you twice as much.'},
+ {id:'mum',cat:'Life',n:'Send Mum €100',p:100,rep:1,d:'No reason. Just because you can now.'},
+ {id:'course',cat:'Life',n:'Dutch evening course',p:300,d:'Ten weeks of "de" and "het". 10% more reputation from every shift.'},
+ {id:'sea',cat:'Life',n:'A day at the sea',p:120,rep:1,d:'Train to Zandvoort on your day off. All fatigue gone. One week cooldown.'}];
 const EVENTS=[
- {who:'denis',pre:'Denis catches you by the lockers. He was half an hour late tonight.',line:'"If the leader asks, I was here from ten. Okay?"',
-  a:[['Cover for him',g=>{fr(g,'denis',1);g.rep-=5},'Denis winks. Across the hall, the team leader does not look convinced.'],['Tell the truth if asked',g=>{fr(g,'denis',-1);g.rep+=3},'Denis doesn\'t talk to you for a night.']]},
+ {who:'denis',pre:'Ruben catches you by the lockers. He was half an hour late tonight.',line:'"If the leader asks, I was here from ten. Okay?"',
+  a:[['Cover for him',g=>{fr(g,'denis',1);g.rep-=5},'Ruben winks. Across the hall, the team leader does not look convinced.'],['Tell the truth if asked',g=>{fr(g,'denis',-1);g.rep+=3},'Ruben doesn\'t talk to you for a night.']]},
  {line:'On your way out you spot a split parcel. Wireless earbuds inside. Nobody is looking.',
   a:[['Take it to inspection',g=>{g.rep+=8},'The security guy writes down your name. In a good way.'],['Slip them in your bag',g=>{if(Math.random()<.5){g.rep-=40;return 'The ceiling camera saw everything. Being new is the only thing that saves you.'}g.money+=120;return 'You sell them online for €120. It doesn\'t feel as good as you expected.'}]]},
- {who:'ruxa',pre:'Ruxa has fallen asleep on the bench by the lockers. Her morning job starts in an hour.',
+ {who:'ruxa',pre:'Ilinca has fallen asleep on the bench by the lockers. Her morning job starts in an hour.',
   a:[['Wake her up',g=>fr(g,'ruxa',1),'She jumps up, thanks you and runs for the bus.'],['Walk her to the bus stop',g=>fr(g,'ruxa',2),'She falls asleep on your shoulder for two stops. You miss yours. Worth it.']]},
  {who:'marko',line:'"A trick. Read the first two digits first. Then everything else."',
   a:[['Listen carefully',g=>{fr(g,'marko',1);g.rep+=5},'Next shift, half the mistakes. Maybe.']]},
  {who:'lead',line:'"I need someone for two more hours. Overtime. You in?"',
-  a:[['Stay',g=>{g.money+=40;g.rep+=4},'Forty euros extra. You go home on the first bus of the day.'],['Go home',g=>{},'You sleep ten hours. Worth it.']]},
+  a:[['Stay',g=>{g.money+=40;g.rep+=4;tire(8)},'Forty euros extra. You go home on the first bus of the day.'],['Go home',g=>{},'You sleep ten hours. Worth it.']]},
  {who:'ayse',line:'"Exam tomorrow. Would you quiz me with my flashcards on the bus?"',
   a:[['Of course',g=>fr(g,'ayse',1),'You learn what a clavicle is. She learns you are a good listener.'],['I\'m wrecked today',g=>{},'She says "no problem". It is a bit of a problem.']]},
+ {who:'kofi',pre:'Emeka is carrying a cake to the lockers. Forty candles, not lit. Fire safety.',line:'"It\'s my birthday. Nobody at home is awake when I get back. Have a piece?"',
+  a:[['Sing for him',g=>fr(g,'kofi',2),'Half the shift joins in. Badly. Emeka laughs so hard he has to sit down.'],['Take a piece and go',g=>fr(g,'kofi',1),'Chocolate. Still a bit frozen in the middle. Perfect.']]},
+ {who:'marko',pre:'Bogdan is holding his lower back. He does not complain, which is how you know it is bad.',line:'"Can you take my last cages tonight? Don\'t tell anyone."',
+  a:[['Take his cages',g=>{fr(g,'marko',2);tire(8)},'Twenty more minutes of heavy cages. Your back hurts now too. He nods at you, once. From Bogdan, that is a speech.'],['Tell the leader',g=>{fr(g,'marko',-1);g.rep+=3},'The leader sends him home with pay. He is furious with you. Tomorrow he will be fine. Probably.']]},
+ {line:'A parcel on the belt is addressed to a street you know: the street you grew up on. Different country, same name.',
+  a:[['Hold it a second longer',g=>{note('You dreamed about the street from the parcel label. In the dream, the bakery was still open.')},'You put it in the right cage. Then you stand still for a second, which the belt does not allow.']]},
+ {who:'ines',pre:'The fire alarm goes off at 03:10. Drill. The whole shift stands in the car park in the cold.',line:'Carmen points at the roof of the hall. "Look how they built that. Cheap, but clever. I would have done it the same."',
+  a:[['Ask about her buildings',g=>fr(g,'ines',2),'For twenty minutes she talks about light and concrete. She looks like a different person. Then the drill ends.'],['Just stamp your feet',g=>{},'You stamp your feet for warmth. Carmen goes quiet and looks at the roof.']]},
  {who:'boss',min:3,line:'"Head office wants one person fewer on your shift from Monday."',
   a:[['Refuse',g=>{g.rep-=10;PEOPLE.forEach(p=>fr(g,p.id,1))},'Head office marks you as "difficult". The shift marks you as "one of us".'],['Cut everyone\'s overtime instead',g=>{g.rep+=6},'Nobody leaves. Everybody grumbles. The numbers add up.']]}];
 const SKINS=['#f3d2b5','#e0b48e','#c18a5e','#8d5a3b','#5e3a26'],HAIRS=['#1c120c','#5a3a22','#c79a52','#a33b20','#9a9a9a'],STYLES=['Short','Long','Shaved','Bun'];
@@ -440,10 +477,20 @@ let G,W={},R=null,AC,toastT,fbT,DQ=null;
 function perk(id){return G.met.includes(id)?(G.fr[id]>=4?2:G.fr[id]>=2?1:0):0}
 const maxTalks=()=>2+(perk('kofi')>=2?1:0);
 function cnt(g,l){return PEOPLE.filter(p=>g.fr[p.id]>=l).length}
-function fr(g,id,n){if(!g.met.includes(id))return;g.fr[id]=Math.max(0,Math.min(5,g.fr[id]+n))}
-function fresh(){return{stage:'avatar',introDone:false,day:1,money:0,rank:0,rep:0,fr:{marko:0,ruxa:0,shila:0,vira:0,denis:0,ayse:0,kofi:0,ines:0,joost:0,mei:0},bills:[],rent:450,supportOpen:false,supShifts:0,tired:false,met:[],items:[],shifts:0,best:0,me:{name:'',skin:SKINS[1],hair:HAIRS[0],style:0}}}
+const FRT=[0,1,3,6,10,15];
+function lvl(pt){let l=0;for(let i=0;i<FRT.length;i++)if(pt>=FRT[i])l=i;return l}
+function fr(g,id,n){if(!g.met.includes(id))return;g.fp=g.fp||{};const pt=Math.max(0,Math.min(FRT[5],(g.fp[id]??FRT[g.fr[id]||0])+n));g.fp[id]=pt;g.fr[id]=lvl(pt)}
+function frNext(id){const f=G.fr[id],pt=(G.fp||{})[id]||0;return f>=5?'max':`${FRT[f+1]-pt} more to ${f+1}`}
+const RIVAL_SEE={
+ vira:'Across the canteen, Pippa sees you laughing with Nadia. She turns her chair to face the wall.',
+ shila:'Nadia walks past, sees you sitting with Pippa and rolls her eyes. "Have fun being slow together."',
+ ines:'Carmen sees you with Ruben. Later, at the belt: "Whatever he told you about me, he made it up. He makes everything up."',
+ denis:'Ruben notices you sitting with Carmen. By the end of the break, half the canteen calls you "the architect\'s new assistant".',
+ ayse:'Leyla sees you with Ilinca and goes quiet. Ilinca has been telling everyone she only got the purple vest because she is "nice to the managers".',
+ ruxa:'Ilinca watches you sit down with Leyla. "Careful. She smiles at you, then she tells the manager." She does not save you a seat tomorrow.'};
+function fresh(){return{stage:'avatar',introDone:false,day:1,money:0,rank:0,rep:0,fr:{marko:0,ruxa:0,shila:0,vira:0,denis:0,ayse:0,kofi:0,ines:0,joost:0,mei:0},bills:[],rent:450,supportOpen:false,supShifts:0,fatigue:0,fp:{},met:[],items:[],shifts:0,best:0,me:{name:'',skin:SKINS[1],hair:HAIRS[0],style:0}}}
 function save(){try{localStorage.setItem('ns3',JSON.stringify(G))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('ns3'));if(s&&s.fr){const g=Object.assign(fresh(),s);g.fr=Object.assign(fresh().fr,s.fr);if(g.stage!=='avatar'&&g.stage!=='over'){g.stage='play';if(s.day>1||s.shifts)g.introDone=true}return g}}catch(e){}return fresh()}
+function load(){try{const s=JSON.parse(localStorage.getItem('ns3'));if(s&&s.fr){const g=Object.assign(fresh(),s);g.fr=Object.assign(fresh().fr,s.fr);if(!s.fp){g.fp={};for(const k in g.fr)g.fp[k]=FRT[g.fr[k]]}if(s.fatigue==null)g.fatigue=s.tired?40:0;if(g.stage!=='avatar'&&g.stage!=='over'){g.stage='play';if(s.day>1||s.shifts)g.introDone=true}return g}}catch(e){}return fresh()}
 const rentIn=()=>{const r=(7-G.day%7)%7;return r===0?'tonight':r===1?'tomorrow':'in '+r+' days'};
 const myName=()=>G.me.name.trim()||'You';
 
@@ -455,7 +502,7 @@ const gw=ch=>GL[ch].indexOf('/');
 function pxW(s,sc){s=norm(s);return [...s].every(ch=>GL[ch])?[...s].reduce((a,ch)=>a+(gw(ch)+1)*sc,0)-sc:null}
 function pxText(c,s,x,y,sc,col){
   const t=norm(s);c.fillStyle=col;
-  if(![...t].every(ch=>GL[ch])){c.font=`${7*sc}px VT323, monospace`;c.textAlign='center';c.textBaseline='top';c.fillText(s,x,y-1);return}
+  if(![...t].every(ch=>GL[ch])){c.font=`${7*sc}px "NS Euro","Pixelify Sans", monospace`;c.textAlign='center';c.textBaseline='top';c.fillText(s,x,y-1);return}
   let cx=Math.round(x-pxW(t,sc)/2);
   for(const ch of t){const g=GL[ch].split('/'),w=g[0].length;for(let r=0;r<5;r++)for(let k=0;k<w;k++)if(g[r][k]==='#')c.fillRect(cx+k*sc,y+r*sc,sc,sc);cx+=(w+1)*sc}
 }
@@ -507,8 +554,14 @@ const MAPS={
    c.fillStyle='#d7dbe0';c.fillRect(160,14,18,34);c.fillStyle='#a9aeb6';c.fillRect(160,28,18,1);c.fillRect(175,18,1,6);c.fillRect(175,32,1,9);c.fillStyle='#8f949c';c.fillRect(160,46,18,2);
    c.fillStyle='#ff7a1a';c.fillRect(132,9,12,17);c.fillStyle='#1a0e04';c.fillRect(134,12,8,2);c.fillRect(134,16,6,1);
    c.fillStyle='#c9a646';c.fillRect(60,40,6,1);
+   const I=G.items||[];
+   if(I.includes('mattress')){c.fillStyle='#f0ece2';c.fillRect(14,46,38,18);c.fillStyle='#d8d2c4';c.fillRect(14,55,38,1);c.fillStyle='#4f7fc8';c.fillRect(28,47,23,16);c.fillStyle='#3f6db4';for(let y=49;y<63;y+=4)c.fillRect(28,y,23,1);c.fillStyle='#fbfaf6';c.fillRect(15,48,10,13)}
+   if(I.includes('curtains')){c.fillStyle='#3b2a52';c.fillRect(31,5,5,27);c.fillRect(70,5,5,27);c.fillStyle='#2d2040';c.fillRect(33,5,1,27);c.fillRect(72,5,1,27);c.fillStyle='#14161f';c.fillRect(30,4,46,2)}
+   if(I.includes('plant')){c.fillStyle='#a5593a';c.fillRect(80,32,7,5);c.fillStyle='#3f9a55';[[82,26,3,6],[79,28,3,3],[85,27,3,4],[83,24,1,3]].forEach(r=>c.fillRect(...r));c.fillStyle='#5cc06f';c.fillRect(80,28,1,1);c.fillRect(86,27,1,1)}
+   if(I.includes('lamp')){c.fillStyle='#2a2d34';c.fillRect(188,44,2,40);c.fillRect(185,84,8,2);c.fillStyle='#f2c26b';c.fillRect(184,38,10,7);c.fillStyle='#ffe3a3';c.fillRect(186,44,6,1)}
+   if(I.includes('tower')){c.fillStyle='#b99a74';c.fillRect(138,54,4,40);c.fillStyle='#d9c9ad';c.fillRect(132,52,16,4);c.fillRect(132,72,16,4);c.fillRect(130,92,20,4);c.fillStyle='#a08060';c.fillRect(132,55,16,1);c.fillRect(132,75,16,1)}
   },
-  dyn(c,T){c.fillStyle='#5a7ab8';for(let i=0;i<9;i++){const x=36+((i*11)%34),y=8+Math.floor((T*30+i*7)%19);c.fillRect(x,y,1,2)}
+  dyn(c,T){if((G.items||[]).includes('lamp')){c.fillStyle='rgba(255,200,110,.05)';c.beginPath();c.arc(189,46,26,0,7);c.fill()}c.fillStyle='#5a7ab8';for(let i=0;i<9;i++){const x=36+((i*11)%34),y=8+Math.floor((T*30+i*7)%19);c.fillRect(x,y,1,2)}
    c.fillStyle='#b8c4d6';c.fillRect(152,104,8,3);c.fillStyle='#8a96a8';c.fillRect(152,106,8,1);drawArya(c,T)},
   inters(){return[
    {id:'cat',x:W.cat?W.cat.x:0,y:W.cat?W.cat.y:0,r:16,label:'Pet Arya',go:petArya},
@@ -573,7 +626,6 @@ const MAPS={
      c.fillStyle='#ff7a1a';c.fillRect(276,d.y-14,20,1);const t=String(d.num),tw=pxW(t,1)||10;c.fillStyle='#f2c230';c.fillRect(266-tw/2-2,d.y-19,tw+4,8);pxText(c,t,266,d.y-18,1,'#1a1206')}
    for(let i=0;i<3;i++)drawCage(c,144+i*3,160-i*2,26,16,0,null,'#9aa3ad',false);
    if(W.held){const x=Math.round(W.me.x+(W.me.face<0?-24:8)),y=Math.round(W.me.y-17);drawCage(c,x,y,16,16,W.held.full?W.held.fill:0,W.held.full?W.held.num:null,'#9aa3ad',false)}
-   for(const p of W.pops)pxText(c,p.t,p.x,Math.round(p.y),1,p.ok?'#62d69e':'#ff5a5a');
    c.fillStyle='#0b0d11';c.fillRect(96,16,108,8);pxText(c,'PRESSURE',118,17,1,'#9aa4b2');c.fillStyle='#2a3039';c.fillRect(136,18,64,4);c.fillStyle='#ff5a5a';c.fillRect(136,18,Math.round(64*Math.min(1,W.stress/100)),4);
   },
   inters:dockInters},
@@ -631,7 +683,7 @@ function loadMap(name,opts={}){
   W.actors=[];W.me.path=[];W.me.x=M.spawn[0];W.me.y=M.spawn[1];W.me.face=1;W.want=null;
   W.cat=name==='room'?{x:150,y:96,tx:150,ty:96,t:2,face:-1,mv:false,sleep:false,pet:0}:null;
   if(name==='hall'){
-    if(!opts.empty){PEOPLE.filter(p=>G.met.includes(p.id)&&p.st).forEach(p=>W.actors.push(actor(p,p.st,STATION.y)));const L=(W.night&&W.night.L)||LEADERS[0];W.actors.push(actor({...L,id:'lead',v:'#f5c518'},173,152))}
+    if(!opts.empty){PEOPLE.filter(p=>p.st).forEach(p=>W.actors.push(actor(p,p.st,STATION.y)));const L=(W.night&&W.night.L)||LEADERS[0];W.actors.push(actor({...L,id:'lead',v:'#f5c518'},173,152))}
     W.actors.push(actor(BOSS,45,33));
   }
   if(name==='support'){PEOPLE.filter(p=>p.dept==='support').forEach(p=>W.actors.push(actor(p,p.sup[0],p.sup[1])));const ay=PEOPLE.find(p=>p.id==='ayse');if(G.met.includes('ayse'))W.actors.push(actor(ay,188,104))}
@@ -668,22 +720,33 @@ function advance(){if(!DQ)return;if(!DQ.done)finishTyping();else if(!DQ.choices)
 /* ================= game shell ================= */
 function status(){
   const r=RANKS[G.rank];
-  $('status').innerHTML=G.stage==='avatar'?'':[['Day',G.day],['Money',eur(G.money),G.money<0],['Rent',rentIn()],['Role',`<i class="vs" style="background:${r.v}"></i>${r.n}`],['Reputation',G.rep]].concat((G.bills||[]).length?[['Bills',eur(G.bills.reduce((a,b)=>a+b.amt,0)),true]]:[]).map(x=>`<div class="st box"><span>${x[0]}</span><b class="${x[2]?'neg':''}">${x[1]}</b></div>`).join('');
+  $('status').innerHTML=G.stage==='avatar'?'':[['Day',G.day],['Money',eur(G.money),G.money<0],['Rent',rentIn()],['Role',`<i class="vs" style="background:${r.v}"></i>${r.n}`],['Reputation',G.rep],['Fatigue',(G.fatigue||0)+'%',(G.fatigue||0)>=70]].concat((G.bills||[]).length?[['Bills',eur(G.bills.reduce((a,b)=>a+b.amt,0)),true]]:[]).map(x=>`<div class="st box"><span>${x[0]}</span><b class="${x[2]?'neg':''}">${x[1]}</b></div>`).join('');
 }
 let TITLED=false;
-function titleScreen(){
-  document.body.classList.remove('playing');W.on=false;const has=G.stage!=='avatar'||G.me.name;
-  app.innerHTML=`<article class="card box" style="text-align:center"><div class="when">A pixel story about night shifts</div>
-   <h2 style="font-size:clamp(40px,7vw,72px);text-shadow:4px 4px 0 #000">Night <span style="color:var(--acc)">Shift</span></h2>
-   <div style="display:flex;justify-content:center;gap:10px;margin:8px 0 18px">${RANKS.map(r=>`<canvas class="spr" data-t="${r.v}" data-k="${r.suit?1:0}" style="width:36px;height:72px"></canvas>`).join('')}</div>
-   <p style="margin:0 auto 18px;max-width:56ch;color:#cfd8e6;font-size:18px;border:2px dashed #3a4252;padding:10px 14px">This is a work of fiction. It is not based on true events. Names, characters, companies and incidents are products of the author\'s imagination. Any resemblance to actual persons, living or dead, or to actual companies or events is purely coincidental.</p>
-   <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">${has?'<button class="btn" id="tCont">Continue</button><button class="btn alt" id="tNew">New game</button>':'<button class="btn" id="tNew">Start</button>'}</div></article>`;
+const HOWTO=`<h3>How to play</h3>
+ <p><b>Move:</b> arrow keys or WASD, or tap where you want to go. <b>Act / next line:</b> E, Space, Enter or the orange button. <b>Pause and save:</b> P, Esc or the II button.</p>
+ <p><b>Your days:</b> afternoons at home (rest, an extra shift at Support, your laptop), nights at the sorting centre. Clock in, work your post, sit with someone on the break, clock out.</p>
+ <p><b>The posts:</b> Belt (sticker number = cage number), Scanner (postcode → driver sticker) and Cage runner (full cages to the right driver door). Number keys or the buttons on screen.</p>
+ <p><b>Watch:</b> money, rent day, bills and your fatigue. Cages tire you more than the belt. Rest, sleep, and pet Arya.</p>
+ <p><b>People:</b> everyone is there from the first night. Talk to them to learn their names. Sit with them on breaks to hear their stories. Not everyone gets along.</p>`;
+const ABOUT=`<h3>About</h3><p>Night Shift is a small story about night work, the people who do it, and the lives they carry with them.</p>
+ <p style="border:2px dashed #3a4252;padding:10px 14px;color:#cfd8e6">This is a work of fiction. It is not based on true events. Names, characters, companies and incidents are products of the author's imagination. Any resemblance to actual persons, living or dead, or to actual companies or events is purely coincidental.</p>`;
+function titleScreen(sub){
+  document.body.classList.remove('playing');document.body.classList.add('onmenu');W.on=false;const has=G.stage!=='avatar'||G.me.name;
+  const box=sub?`<div class="menutext">${sub==='how'?HOWTO:ABOUT}</div><div class="menu"><button class="btn" id="mBack">Back</button></div>`:
+   `<div class="menu">${has?'<button class="btn" id="tCont">Continue · day '+G.day+'</button>':''}<button class="btn ${has?'alt':''}" id="tNew">${has?'New game':'Start game'}</button><button class="btn alt" id="mHow">How to play</button><button class="btn alt" id="mAbout">About</button></div>`;
+  app.innerHTML=`<article class="card box mainmenu"><div class="when">A pixel story about night shifts</div>
+   <h2 class="logo">Night <span>Shift</span></h2>
+   <div class="vests">${RANKS.map(r=>`<canvas class="spr" data-t="${r.v}" data-k="${r.suit?1:0}"></canvas>`).join('')}</div>${box}
+   <p class="fine">A work of fiction. Any resemblance to real people, companies or events is coincidental.</p></article>`;
   const L={skin:'#e0b48e',hair:'#3a2418',style:0};
   app.querySelectorAll('canvas[data-t]').forEach(c=>portrait(c,L,c.dataset.t,+c.dataset.k));
-  const go=()=>{TITLED=true;app.innerHTML='';render()};
+  const go=()=>{TITLED=true;document.body.classList.remove('onmenu');app.innerHTML='';render()};
+  if($('mBack')){$('mBack').onclick=()=>titleScreen();$('mBack').focus();return}
   if($('tCont'))$('tCont').onclick=go;
-  let armed=!has;$('tNew').onclick=e=>{if(!armed){armed=true;e.target.textContent='Sure? Click again to erase your progress';return}G=fresh();save();go()};
-  app.querySelector('button').focus();
+  $('mHow').onclick=()=>titleScreen('how');$('mAbout').onclick=()=>titleScreen('about');
+  let armed=!has;$('tNew').onclick=e=>{if(!armed){armed=true;e.target.textContent='Sure? This erases your progress';return}G=fresh();save();go()};
+  app.querySelector('.menu button').focus();
 }
 function render(){
   if(!TITLED){status();$('status').innerHTML='';return titleScreen()}
@@ -713,13 +776,13 @@ function buildGame(){
   if($('cv'))return;
   app.innerHTML=`<div class="bar"><div class="goal"><span>What to do now</span><b id="goal"></b></div>
    <div id="wstats" class="hud" hidden><div class="st box"><span>Time</span><b id="wClock">21:52</b></div><div class="st box"><span>Post</span><b id="wPost">Belt</b></div><div class="st box"><span>Done</span><b id="wOk">0</b></div><div class="st box"><span>Warnings</span><b id="wWarn">0/3</b></div><div class="st box"><span>Tonight</span><b id="wNight">–</b></div></div></div>
-  <div class="stage" id="stage"><canvas id="cv"></canvas>
+  <div class="stage" id="stage"><canvas id="cv"></canvas><canvas id="lbl"></canvas>
    <div class="toast" id="toast"><b id="toastN"></b><span id="toastT"></span></div>
    <button class="btn act" id="act" hidden></button>
    <div class="dlg" id="dlg" hidden><div class="pic"><canvas class="spr" id="dpic"></canvas></div><div class="dtx"><b id="dname"></b><p id="dtext"></p><div id="dextra"></div><div class="acts" id="dch"></div></div><i class="more" id="dmore">▼</i></div>
    <div class="sortov" id="sortov" hidden></div><div class="panel" id="panel" hidden></div>
    <div class="over" id="over" hidden></div>
-   <div class="pause" id="pause" hidden><div><h2 style="font-size:40px">Paused</h2><div style="margin-top:14px"><button class="btn" id="unp">Resume</button></div></div></div>
+   <button class="btn alt pbtn" id="pbtn" aria-label="Pause">II</button><div class="pause" id="pause" hidden><div class="pausebox" id="pbox"></div></div>
    <div class="fade on" id="fade"></div></div>
   <p class="help">Move with the arrow keys or WASD, or tap where you want to go. E, Space or the orange button to act and to advance text. P to pause.</p>`;
   W={on:true,me:{x:0,y:0,path:[],mv:false,face:1},actors:[],T:0,last:0,cut:false,dlg:false,panel:false,paused:false,boxes:[0,60,130,190,250,310],noVest:false,phase:'',map:''};
@@ -728,7 +791,7 @@ function buildGame(){
     for(const it of inters())if(Math.hypot(it.x-w.x,it.y-w.y)<14){W.want=it.id;break}});
   $('act').onclick=()=>{const n=nearest();if(n)n.go()};
   $('dlg').onclick=advance;
-  $('unp').onclick=()=>pause(false);
+  $('pbtn').onclick=()=>pause(true);
   const tok={};W.tok=tok;requestAnimationFrame(function L(ts){if(W.tok!==tok||!$('cv'))return;loop(ts);requestAnimationFrame(L)});
 }
 function view(){const st=$('stage'),cw=st.clientWidth,ch=st.clientHeight,M=MAPS[W.map]||{w:400,h:300};
@@ -796,9 +859,23 @@ function draw(){
   const tg=target();
   const all=[...W.actors.map(a=>({a,L:a.look,col:a.v,kind:a.kind||0,name:a.name})),{a:W.me,L:G.me,col:curVest(),kind:curKind(),name:myName(),me:1}].sort((p,q)=>p.a.y-q.a.y);
   for(const p of all)spr(c,p.a.x,p.a.y,p.L,p.col,p.kind,frameOf(p.a),p.a.face);
-  for(const p of all){const w=pxW(p.name,1)||p.name.length*4;const x=Math.round(p.a.x),y=Math.round(p.a.y)-30;
-    c.fillStyle=p.me?'#ff7a1a':'#0b0d11cc';c.fillRect(x-Math.ceil(w/2)-2,y-2,w+4,9);pxText(c,p.name,x,y,1,p.me?'#1a0e04':'#f1ede4')}
+  W.tags=all.map(p=>({t:p.me?p.name:(p.a.id&&PEOPLE.some(q=>q.id===p.a.id)&&!G.met.includes(p.a.id)?'?':p.name),x:p.a.x,y:p.a.y-26,me:p.me}));
+  if(W.cat)W.tags.push({t:'Arya',x:W.cat.x,y:W.cat.y-17,cat:1});
+  for(const q of (W.pops||[]))W.tags.push({t:q.t,x:q.x,y:q.y,pop:q.ok?1:2});
+  drawTags(v);
   if(tg&&!W.cut&&!W.dlg){const b=Math.floor(W.T*4)%2,x=Math.round(tg.x),y=Math.round(tg.y)-40+b;c.fillStyle='#0b0d11';c.fillRect(x-5,y-1,11,2);c.fillStyle='#ff7a1a';for(let i=0;i<5;i++)c.fillRect(x-4+i,y+i,9-2*i,1)}
+}
+function drawTags(v){
+  const o=$('lbl');if(!o)return;const d=Math.min(2,window.devicePixelRatio||1),st=$('stage'),w=st.clientWidth,h=st.clientHeight;
+  if(o.width!==Math.round(w*d)||o.height!==Math.round(h*d)){o.width=Math.round(w*d);o.height=Math.round(h*d)}
+  const c=o.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+  const fs=Math.max(11,Math.min(16,v.k*4.2));c.font=`600 ${fs}px "Pixelify Sans",system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';
+  for(const t of W.tags){const x=(t.x-v.cx)*v.k,y=(t.y-v.cy)*v.k;if(x<-60||x>w+60||y<-20||y>h+20)continue;
+    if(t.cat&&Math.hypot(W.me.x-W.cat.x,W.me.y-W.cat.y)>40&&!(W.cat.pet>0))continue;
+    const tw=c.measureText(t.t).width+10,th=fs+6;
+    if(t.pop){c.fillStyle='#000';c.fillText(t.t,x+2,y+2);c.fillStyle=t.pop===1?'#62d69e':'#ff5a5a';c.fillText(t.t,x,y);continue}
+    c.fillStyle=t.me?'#ff7a1a':'rgba(11,13,17,.85)';c.fillRect(Math.round(x-tw/2),Math.round(y-th/2),Math.round(tw),th);
+    c.fillStyle=t.me?'#1a0e04':'#f1ede4';c.fillText(t.t,x,y+1)}
 }
 function target(){
   if(W.map==='room')return W.phase==='home'||W.phase==='afternoon'?{x:102,y:110}:null;
@@ -812,7 +889,17 @@ function loop(ts){
   if(!W.paused)update(dt);
   draw();hud();
 }
-function pause(on){if(!$('cv'))return;W.paused=on;$('pause').hidden=!on;W.last=0;if(on)$('unp').focus();for(const k in KEYS)KEYS[k]=false}
+function pause(on,sub){if(!$('cv'))return;W.paused=on;$('pause').hidden=!on;W.last=0;for(const k in KEYS)KEYS[k]=false;if(!on)return;
+  const b=$('pbox'),mid=W.map==='hall'||W.map==='dock'||W.map==='support';
+  if(sub==='how'){b.innerHTML=`<div class="menutext">${HOWTO}</div><div class="menu"><button class="btn" id="pBack">Back</button></div>`;$('pBack').onclick=()=>pause(true);$('pBack').focus();return}
+  b.innerHTML=`<h2 style="font-size:34px">Paused</h2><p style="color:var(--mut);margin:6px 0 14px">Day ${G.day} · ${eur(G.money)} · ${RANKS[G.rank].n}</p>
+   <div class="menu"><button class="btn" id="unp">Resume</button><button class="btn alt" id="pSave">Save game</button><button class="btn alt" id="pHow">How to play</button><button class="btn alt" id="pQuit">Save and quit to menu</button></div>
+   <p class="saved" id="pMsg">${mid?'Saving keeps your day. If you quit during a shift, that shift starts again.':''}</p>`;
+  $('unp').onclick=()=>pause(false);$('pHow').onclick=()=>pause(true,'how');
+  $('pSave').onclick=()=>{save();$('pMsg').textContent='Saved. Day '+G.day+', '+eur(G.money)+'.';beep(880,.06)};
+  $('pQuit').onclick=()=>{save();W.tok=null;W.on=false;R=null;RP=null;DQ=null;TITLED=false;app.innerHTML='';render()};
+  $('unp').focus();
+}
 
 /* ================= story: intro & home ================= */
 async function intro(){
@@ -842,7 +929,7 @@ async function intro(){
   await say(B,c?'"Not tonight it doesn\'t. Next week it will."':'"Buy some when you can. Your feet will thank you."');
   await say(null,'She hands you a light-blue vest, two sizes too big.');
   W.noVest=false;
-  await say(B,'"Tomorrow, 22:00. Clock in at the entrance and ask for Marek on belt 3. Don\'t be late."');
+  await say(B,'"Tomorrow, 22:00. Clock in at the entrance and ask for Bogdan on belt 3. Don\'t be late."');
   await fade(true);G.introDone=true;save();dayStart();
 }
 /* life problems: bills with deadlines and consequences */
@@ -854,6 +941,16 @@ const PROBS={
  rent:{text:['A letter from the landlord: the rent goes up by €50 a week, starting now. "Market conditions."'],now:()=>{G.rent=rent()+50},ok:()=>rent()<550},
  bike:{text:['Your bike is gone. Only the lock is left, cut clean through.'],now:()=>{G.items=G.items.filter(i=>i!=='bike')},ok:()=>G.items.includes('bike')}};
 const rent=()=>G.rent||RENT;
+const FATIGUE={belt:16,scan:22,cages:32};
+function tire(n){G.fatigue=Math.max(0,Math.min(100,Math.round((G.fatigue||0)+n)))}
+const fatMul=()=>1+Math.max(0,(G.fatigue||0)-50)/125;
+function note(t){G.notes=(G.notes||[]).concat(t)}
+const PROMO_NOTE=['',
+ 'You wake up and the blue vest is hanging on the chair. A week ago you could not afford the bus. Today you have a contract with your name spelled right.',
+ 'Purple vest. You think about the first night, when you could not tell a 37 from an 84. Now people call you when something is broken.',
+ 'A radio on your belt. Bogdan still calls you "the new one". You hope he never stops.',
+ 'Red vest. On the bus home you count: how many of the people on belt 3 could have done this, with a bit of luck and no rent to pay? Most of them.',
+ 'Grey suit. Your old light blue vest is in a drawer. You keep it there on purpose.'];
 const lateBill=id=>(G.bills||[]).some(b=>b.id===id&&b.late);
 async function morning(){
   for(const b of G.bills)if(!b.late&&G.day>b.due){b.late=true;const P=PROBS[b.id];await say(null,P.late);P.onLate&&P.onLate(b)}
@@ -867,13 +964,17 @@ async function morning(){
   P.now&&P.now();status();save();
   if(!G.supportOpen){G.supportOpen=true;save();
     await say(null,'You need money, fast. Then you remember the note pinned next to the time clock.');
-    await say(null,'"SUPPORT needs extra hands. Afternoons, 14:00 to 20:00. Damaged and lost parcels. Ask for Joost."')}
+    await say(null,'"SUPPORT needs extra hands. Afternoons, 14:00 to 20:00. Damaged and lost parcels. Ask for Wim."')}
   else if(P.amt)await say(null,`Due in ${P.days} days. You can pay it from your laptop. An extra shift at Support would help.`);
 }
 async function dayStart(){
   W.cut=true;W.noVest=false;loadMap('room');W.me.x=70;W.me.y=86;W.phase='';goal('');status();
   await fade(false);
-  await say(null,`Day ${G.day}.`);
+  if(G.day>1){tire(-30-(G.items.includes('mattress')?15:0)-(G.items.includes('curtains')?8:0));status()}
+  await say(null,`Day ${G.day}.`+(G.day>1?` You slept through the morning. Fatigue ${G.fatigue}%.`:''));
+  for(const t of (G.notes||[]))await say(null,t);if((G.notes||[]).length){G.notes=[];save()}
+  if(!G.wk)G.wk={money:G.money,shifts:G.shifts,met:G.met.length,day:G.day};
+  if(G.day>1&&(G.day-1)%7===0&&G.wk.day<G.day)await weekReview();
   for(const id of (G.reflect||[])){const q=PEOPLE.find(x=>x.id===id);await say(null,`You wake up still thinking about ${q.name}.`);await say(null,LESSONS[id]);await say(null,G.money<RENT?'Your own problems are still there. They just feel a size smaller this morning.':'You look around your small room for a while. It is enough. It is more than enough.')}
   if((G.reflect||[]).length){G.reflect=[];save()}
   await morning();
@@ -882,21 +983,30 @@ async function dayStart(){
     W.cut=false;W.phase='afternoon';goal('Afternoon. Take an extra shift at Support (the door), or rest in bed until the night shift.')}
   else await evening();
 }
-async function rest(){if(W.cut)return;W.cut=true;await fade(true);loadMap('room');W.me.x=36;W.me.y=74;await fade(false);await say(null,'You sleep until the evening. It helps.');await evening()}
+async function weekReview(){
+  const o=G.wk,wk=Math.round((G.day-1)/7),heard=PEOPLE.reduce((a,p)=>a+[1,3,5].filter(t=>G.met.includes(p.id)&&G.fr[p.id]>=t).length,0),d=G.money-o.money;
+  await say(null,`Sunday morning. Week ${wk} is over. You make tea and sit on the edge of the bed for a while.`);
+  await say(null,`A week ago you had ${eur(o.money)}. Now you have ${eur(G.money)}. ${G.shifts-o.shifts} night shifts. ${G.met.length} names you know at work. ${heard} stories people trusted you with.`);
+  const best=PEOPLE.filter(p=>G.met.includes(p.id)).sort((a,b)=>G.fr[b.id]-G.fr[a.id])[0];
+  await say(null,d<0?'Less money than last week. It happens. The week happened anyway, and you are still here.':G.fatigue>=70?'More money than last week, and you can feel every euro of it in your back. Money you earn while wrecked has a cost too.':best&&G.fr[best.id]>=3?`You think about ${best.name}, and how you did not know their name a few weeks ago. Strange, who becomes part of your life.`:'Arya steps over your feet on her way to the window. You have a room, a job and a cat. Some weeks, that is the whole list, and it is a good list.');
+  G.wk={money:G.money,shifts:G.shifts,met:G.met.length,day:G.day};save();
+}
+async function rest(){if(W.cut)return;W.cut=true;await fade(true);loadMap('room');W.me.x=36;W.me.y=74;await fade(false);tire(-15-(G.items.includes('lamp')?5:0));save();status();await say(null,`You sleep until the evening. It helps. Fatigue ${G.fatigue}%.`);await evening()}
 async function evening(fromSupport){
   W.cut=true;W.phase='';goal('');
   await say(null,fromSupport?'20:45. Your hands smell of packing tape. One hour, then the night shift.':`${G.supportOpen?'The evening. ':''}21:15.`);
   const r=(7-G.day%7)%7,R0=rent();
-  if(r===0)await say(null,G.money>=R0?`Rent is due tonight: ${eur(R0)}. You have ${eur(G.money)}. Enough. Barely.`:`Rent is due tonight: ${eur(R0)}. You have ${eur(G.money)}. Tonight's shift has to be a good one.`);
+  if(r===0)await say(null,G.money>=R0+UTIL?`Rent is due tonight: ${eur(R0)}, plus ${eur(UTIL)} for energy and phone. You have ${eur(G.money)}. Enough. Barely.`:`Rent is due tonight: ${eur(R0)}. You have ${eur(G.money)}. Tonight's shift has to be a good one.`);
   else if(r<=2&&G.money<R0)await say(null,`Rent is due ${rentIn()}. You have ${eur(G.money)} of ${eur(R0)}.`);
   G.tonight=rollNight();save();
   const dk=perk('denis');
-  if(dk&&lateBill('phone'))await say(null,'Your phone is dead. If Denis texted you about tonight, you will never know.');
+  if(dk&&lateBill('phone'))await say(null,'Your phone is dead. If Ruben texted you about tonight, you will never know.');
   else if(dk){const D=PEOPLE.find(q=>q.id==='denis'),T=G.tonight,L=LEADERS[T.li];
     let m=`"Inside info: ${L.name} is leading tonight. ${T.mood==='good'?'Good mood! Go for a perfect shift.':T.mood==='bad'?'Bad mood. Careful.':'Normal mood.'}`;
     if(dk>=2)m+=T.kind==='broken'?' Also: the belt is broken. You won\'t need a bus ticket, I\'ll walk you over."':T.kind==='rush'?' Also: rush night. Bring snacks."':T.kind==='quiet'?' Also: quiet night, trucks are stuck."':T.pizza?' Also: there will be pizza."':'"';else m+='"';
-    await say({name:'Denis (text message)',look:D.look,v:D.v,kind:0},m)}
-  if(G.tired)await say(null,'You are tired from the extra shift. Tonight, pressure will build a little faster.');
+    await say({name:'Ruben (text message)',look:D.look,v:D.v,kind:0},m)}
+  if(G.fatigue>=85)await say(null,`Fatigue ${G.fatigue}%. Your hands shake a little when you tie your shoes. Tonight, pressure will build much faster. Calling in sick is not the worst idea.`);
+  else if(G.fatigue>=60)await say(null,`Fatigue ${G.fatigue}%. You are running on coffee and stubbornness. Tonight, pressure will build faster.`);
   if(lateBill('dentist'))await say(null,'Your tooth throbs. Mistakes will sting tonight.');
   W.cut=false;W.phase='home';goal('Head out of the door for the night shift, or lie down in bed to call in sick. Your laptop has your career, bills, coworkers and shop.');
 }
@@ -911,10 +1021,10 @@ async function callSick(){
   if(dead){if(!broken)await say(null,`You stay home. Across town, ${L.name} writes "no-show" next to your name.`)}
   else{await say(null,'You call in. Your voice sounds sicker than you feel.');await say({name:L.name+' (text message)',look:L.look,v:'#f5c518',kind:0},broken?L.sickBroken:L.sick)}
   if(broken)await say(null,'The belt broke tonight anyway. Nobody worked, nobody got paid, and you did not even pay for the bus. Lucky.');
-  else if(G.sick.length>=3){rep-=10;await say({name:'Ms Fischer (email)',look:BOSS.look,v:BOSS.v,kind:0},'"That is your third sick night this week. HR would like a word."')}
+  else if(G.sick.length>=3){rep-=10;await say({name:'Ms Brandt (email)',look:BOSS.look,v:BOSS.v,kind:0},'"That is your third sick night this week. HR would like a word."')}
   const rentNow=G.day%7===0,day=G.day;
-  G.money-=FOOD;if(rentNow)G.money-=rent();G.rep=Math.max(0,G.rep+rep);G.tired=false;G.tonight=null;G.day++;save();status();
-  const rows=[['Day\'s pay',eur(0)],['Food','−'+eur(FOOD),-1],['Bus fare',eur(0)],rentNow&&['Rent','−'+eur(rent()),-1],['Reputation',(rep>=0?'+':'')+rep,rep<0?-1:0]].filter(Boolean);
+  G.money-=FOOD;if(rentNow)G.money-=rent()+UTIL;G.rep=Math.max(0,G.rep+rep);tire(-35);G.tonight=null;G.day++;save();status();
+  const rows=[['Day\'s pay',eur(0)],['Food','−'+eur(FOOD),-1],['Bus fare',eur(0)],rentNow&&['Rent','−'+eur(rent()),-1],rentNow&&['Energy and phone','−'+eur(UTIL),-1],['Fatigue',G.fatigue+'%',0],['Reputation',(rep>=0?'+':'')+rep,rep<0?-1:0]].filter(Boolean);
   await say({name:'Night off · day '+day,look:G.me,v:curVest(),kind:curKind()},broken?'A free night that cost you almost nothing. The best kind.':'You sleep. The guilt sleeps next to you.',null,
     `<div class="slip">${rows.map(r=>`<div><span>${r[0]}</span><b class="${r[2]>0?'pos':r[2]<0?'minus':''}">${r[1]}</b></div>`).join('')}</div>`);
   if(G.money<0&&rentNow)return eviction();
@@ -945,7 +1055,7 @@ const LD=()=>W.night.L;
 function nightTag(){const N=W.night;return NIGHTNAME[N.kind]||(N.mood==='good'?'Good mood':N.mood==='bad'?'Bad mood':N.pizza?'Pizza night':'Normal')}
 async function startShift(){
   try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
-  const nb=PEOPLE.find(p=>p.st&&p.meet<=G.day&&!G.met.includes(p.id));if(nb)G.met.push(nb.id);
+  const nb=G.met.includes('marko')?null:PEOPLE[0];if(nb)G.met.push(nb.id);
   const tn=G.tonight||rollNight();G.tonight=null;W.night={...tn,L:LEADERS[tn.li]};
   W.drivers=makeDrivers();W.post=G.rank<1?'belt':rnd(['belt','scan','cages']);W.held=null;
   loadMap('hall');W.cut=true;
@@ -953,14 +1063,15 @@ async function startShift(){
   goal(GOALS.arrive);status();
   await fade(false);
   if(nb){const a=findA(nb.id);await walk(a,[[a.x,157],[70,250]]);a.face=-1;W.me.face=1;
-    await say(a,nb.hi);walk(a,[[a.x,157],[a.home.x,157],[a.home.x,a.home.y]])}
+    await say(a,nb.hi);walk(a,[[a.x,157],[a.home.x,157],[a.home.x,a.home.y]]);
+    await say(null,'Belt 3 is full of strangers in vests. Nobody tells you their name. On the break, maybe, if you sit down next to them.')}
   const N=W.night,l=findA('lead');
   let justVest=false;
   if(G.rank===0&&G.day>=8){justVest=true;
     await walk(l,[[l.x,157],[W.me.x+20,W.me.y-4]]);l.face=-1;W.me.face=1;
     await say(l,'"One week. You survived it. Not everybody does."');
-    await say(l,'"Ms Fischer signed it this afternoon. Take off the light blue."');
-    G.rank=1;save();status();beep(660,.1,'square');setTimeout(()=>beep(990,.15,'square'),120);
+    await say(l,'"Ms Brandt signed it this afternoon. Take off the light blue."');
+    G.rank=1;note(PROMO_NOTE[1]);save();status();beep(660,.1,'square');setTimeout(()=>beep(990,.15,'square'),120);
     await say(null,PROMO[1]);
     await say(l,'"From tonight you rotate. Belt, scanner or cages, whatever the board says. Tonight it says: '+POSTS[W.post=rnd(['belt','scan','cages'])].n.toLowerCase()+'."');
     toast('Promotion',`${RANKS[1].n}: ${eur(RANKS[1].w)} a shift`);
@@ -994,6 +1105,8 @@ async function talk(a){
   if(a.id==='boss')return bossTalk(a);
   if(a.id==='lead')return say(a,G.rank>=3?a.p.peer:(a.p.talk[P]||rnd(a.p.lines).replace(/^/,'"')+'"'));
   const p=a.p;
+  if(!G.met.includes(p.id)){G.met.push(p.id);await say(a,p.hi);toast('New face',p.name+'. '+p.desc.split('. ')[0]+'.');save();
+    if(!['break','broken','support','supportDone'].includes(P))return}
   if(!['break','broken','support','supportDone'].includes(P))return say(a,p.work);
   if(W.talked.includes(p.id))return say(a,rnd(p.chat));
   if(W.talks>=maxTalks())return say(null,P==='broken'?'You have talked enough for a night with no pay. Time to go home.':'No time for another chat. The bell is about to ring.');
@@ -1004,17 +1117,17 @@ async function talk(a){
   const unl=[1,3,5].map((t,i)=>before<t&&f>=t?i:-1).filter(i=>i>=0);
   if(unl.length){for(const i of unl){await say(a,p.ch[i][1]);toast('New story unlocked',`${p.name}: ${p.ch[i][0]} (friendship ${f}/5)`)}
     if(unl.includes(2)&&!(G.learned||[]).includes(p.id)){G.learned=(G.learned||[]).concat(p.id);G.reflect=(G.reflect||[]).concat(p.id)}}
-  else{await say(a,rnd(p.chat));toast('Friendship',`${p.name}: ${f}/5`)}
+  else{await say(a,rnd(p.chat));toast('Friendship',`${p.name}: ${f}/5 · ${frNext(p.id)}`)}
   for(const t of [2,4])if(before<t&&f>=t){await say(null,`${t===2?'Perk unlocked':'Perk upgraded'}: ${p.name}'s ${p.perk[0]}. ${p.perk[1]}`)}
-  if(p.rival&&G.met.includes(p.rival)&&G.fr[p.rival]>0){const o=PEOPLE.find(q=>q.id===p.rival);fr(G,o.id,-1);
-    await say(null,o.id==='vira'?'Across the canteen, Veera sees you laughing with Shyla. She turns her chair to face the wall.':o.id==='shila'?'Shyla walks past, sees you sitting with Veera and rolls her eyes. "Have fun being slow together."':`${o.name} saw that, and does not look happy.`);
-    toast(o.name,`Friendship ${G.fr[o.id]}/5`)}
+  if(p.rival&&W.map==='hall'&&G.met.includes(p.rival)&&(G.fp[p.rival]||0)>0){const o=PEOPLE.find(q=>q.id===p.rival),b2=G.fr[o.id];fr(G,o.id,-1);
+    await say(null,RIVAL_SEE[o.id]||`${o.name} saw that, and does not look happy.`);
+    toast(o.name,`Friendship ${G.fr[o.id]}/5${G.fr[o.id]<b2?' (down)':''}`)}
   save();
 }
 async function coffee(){
   if(G.money<1)return say(null,'You don\'t have a single euro. The machine stares at you.');
   G.money-=1;status();
-  if(Math.random()<.35)return say(null,'The machine eats your euro. Denis swears it only does that to new people.');
+  if(Math.random()<.35)return say(null,'The machine eats your euro. Ruben swears it only does that to new people.');
   W.coffee=true;return say(null,'Coffee. Lukewarm, but coffee. You will stress less in the next round.');
 }
 function canPromote(){const r=RANKS[G.rank+1];if(!r)return null;
@@ -1031,7 +1144,7 @@ async function bossTalk(a){
   const last=G.rank+1===RANKS.length-1;
   const c=await say(a,last?'"The board wants to meet you. They are talking about the top job."':`"I\'ve heard good things about you. How do you feel about a ${pr.r.vn.toLowerCase()}?"${pr.r.cost?` The training course is ${eur(pr.r.cost)}.`:''}`,['I\'m ready','Not yet']);
   if(c!==0)return say(a,'"The offer stands."');
-  if(pr.r.cost)G.money-=pr.r.cost;G.rank++;save();status();
+  if(pr.r.cost)G.money-=pr.r.cost;G.rank++;if(PROMO_NOTE[G.rank])note(PROMO_NOTE[G.rank]);save();status();
   if(G.rank===RANKS.length-1)return ending();
   beep(660,.1,'square');setTimeout(()=>beep(990,.15,'square'),120);
   await say(null,PROMO[G.rank]);
@@ -1044,8 +1157,10 @@ function startBreak(){
   for(const a of W.actors){if(a.p.seat)route(a,[[a.home.x,157],[DOORX,157],[DOORX,203],a.p.seat]);if(a.id==='lead')route(a,[[a.x,157],[DOORX-6,157],[DOORX-6,203],[382,276]])}
 }
 function endBreak(){
-  if(W.phase!=='break')return;W.phase='back';W.late=0;goal('Break is over. '+POSTS[W.post||'belt'].goal);beep(523,.25,'sine',.06);
-  toast(LD().name,LD().backLine);
+  if(W.phase!=='break')return;W.phase='back';W.late=0;
+  let sw='';if(G.rank>=1&&Math.random()<(window.__swap??.3)){const np=rnd(['belt','scan','cages'].filter(x=>x!==W.post));W.post=np;sw=` Change of plan: ${POSTS[np].n.toLowerCase()} for the second half. Someone went home sick.`}
+  goal('Break is over. '+POSTS[W.post||'belt'].goal);beep(523,.25,'sine',.06);
+  toast(LD().name,LD().backLine+sw);
   for(const a of W.actors){if(a.p.seat)route(a,[[DOORX,203],[DOORX,157],[a.home.x,157],[a.home.x,a.home.y]]);if(a.id==='lead')route(a,[[DOORX-6,203],[DOORX-6,157],[173,152]])}
 }
 function hallTick(dt){
@@ -1073,7 +1188,7 @@ function startSort(half){
    <div class="keys" style="grid-template-columns:repeat(${CH.length},minmax(0,1fr))">${CH.map((c,i)=>`<button class="k" style="--c:${c.c}" data-i="${i}"><kbd>${i+1}</kbd><b>${c.code}</b><span>${c.city}</span></button>`).join('')}</div>`;
   o.hidden=false;o.querySelectorAll('.k').forEach(b=>b.onclick=()=>sort(+b.dataset.i));
   R={mode:'belt',half,t:half===1?0:255,end:half===1?240:480,pk:[],next:.5,off:0,CH,n,said:[],coffee:W.coffee,saves:perk('vira')};W.coffee=false;
-  if(half===1&&G.shifts===0)toast('Marek','Read the sticker. Same number, same cage. Damaged or no sticker goes to CHECK. Simple. Until it isn\'t.');
+  if(half===1&&G.shifts===0)toast('Bogdan','Read the sticker. Same number, same cage. Damaged or no sticker goes to CHECK. Simple. Until it isn\'t.');
 }
 function pw(){return Math.max(46,Math.min(72,$('scene').clientWidth/10))}
 function spawn(){
@@ -1087,7 +1202,7 @@ function spawn(){
 const activeP=()=>{let a=null;for(const p of R.pk)if(!a||p.x>a.x)a=p;return a};
 function flash(t,ok){clearTimeout(fbT);const f=$('fb');if(!f)return;f.textContent=t;f.className='fb show '+(ok?'ok':'bad');fbT=setTimeout(()=>$('fb')&&($('fb').className='fb'),650)}
 function stressUp(n){
-  const L=LD();W.stress+=n*(1-.15*perk('marko'))*(G.items.includes('shoes')?.7:1)*(R.coffee?.8:1)*L.stress*(W.night.mood==='bad'?1.25:1)*(G.tired?1.15:1)*(lateBill('dentist')?1.2:1)*(G.calmDay===G.day?.9:1);
+  const L=LD();W.stress+=n*(1-.15*perk('marko'))*(G.items.includes('shoes')?.7:1)*(R.coffee?.8:1)*L.stress*(W.night.mood==='bad'?1.25:1)*fatMul()*(G.items.includes('headphones')?.9:1)*(lateBill('dentist')?1.2:1)*(G.calmDay===G.day?.9:1);
   if(W.stress>=100){W.warn++;W.stress=40;beep(110,.4,'sawtooth',.06);
     toast(L.name,L.warn[W.warn-1]);
     if(W.warn>=3){W.home=true;setTimeout(()=>{R=null;W.held=null;$('sortov').hidden=true;endShift()},1300)}}
@@ -1107,7 +1222,7 @@ function sortStep(dt){
   const K=W.night.kind,W0=$('scene').clientWidth,prog=R.t/480,lvl=(1+G.rank*.06)*(G.items.includes('thermos')?.92:1)*(1-.05*perk('ruxa')),spd=W0/((9-4*prog)/lvl);
   R.off+=spd*dt;$('belt').style.backgroundPosition=Math.round(R.off/4)*4+'px 0';
   for(const p of R.pk.slice()){p.x+=spd*dt;
-    if(p.x+p.w>W0-6&&R.saves>0){R.saves--;flash('VEERA GRABBED IT!',true);beep(620,.08);drop(p,`translate(${p.x}px,-60px)`);continue}
+    if(p.x+p.w>W0-6&&R.saves>0){R.saves--;flash('PIPPA GRABBED IT!',true);beep(620,.08);drop(p,`translate(${p.x}px,-60px)`);continue}
     if(p.x+p.w>W0-6){W.miss++;flash(p.ex?'LOST EXPRESS!':'OVERFLOW!',false);beep(130,.2,'triangle',.06);stressUp(p.ex?28:15);if(W.home)return;drop(p,`translate(${W0}px,120px)`)}}
   R.next-=dt;if(R.next<=0){spawn();R.next=(2.1-1.2*prog)/lvl*(K==='rush'?.72:K==='quiet'?1.4:1)}
   $('sBar').style.width=Math.min(100,W.stress)+'%';
@@ -1123,14 +1238,15 @@ async function endHalf(){
 async function endShift(){
   if(W.cut)return;W.cut=true;R=null;
   const N=W.night,L=N.L,lost=N.kind==='broken',w=RANKS[G.rank].w;
-  const bonus=lost?0:Math.round(W.ok*.25*(1+G.rank*.5)*(N.kind==='rush'?1.5:1)*(1+.2*perk('shila')));
+  const bonus=lost?0:Math.round(W.ok*.2*(1+G.rank*.5)*(N.kind==='rush'?1.5:1)*(1+.2*perk('shila')));
   const perfect=!lost&&!W.home&&W.bad===0&&W.miss===0&&W.ok>=20;
   const moodBonus=perfect&&N.mood==='good'?40+G.rank*15:0;
   const pay=lost?0:W.home?Math.round(w/2):w+bonus+moodBonus;
-  let rep=lost?0:Math.round(W.ok*.5-W.bad-W.miss*1.5);if(W.home)rep-=15;if(moodBonus)rep+=5;if(rep>0)rep=Math.round(rep*(1+.1*perk('ines')));rep=Math.max(-20,rep);
+  let rep=lost?0:Math.round(W.ok*.5-W.bad-W.miss*1.5);if(W.home)rep-=15;if(moodBonus)rep+=5;if(rep>0)rep=Math.round(rep*(1+.1*perk('ines'))*(G.items.includes('course')?1.1:1));rep=Math.max(-20,rep);
   const daily=FOOD+(G.items.includes('bike')||(lost&&perk('denis')>=2)?0:BUS),rentNow=G.day%7===0;
   G.money+=pay-daily;G.rep=Math.max(0,G.rep+rep);if(!lost)G.shifts++;G.best=Math.max(G.best,W.ok);
-  if(rentNow)G.money-=rent();G.tired=false;
+  if(rentNow){G.money-=rent()+UTIL;if(G.money>=0)note(!G.rentOk?'Rent paid. All of it, on time. You read the bank message twice. A month ago that number would have been a joke.':rnd(['Rent paid again. Nobody claps for this. You clap for yourself, quietly, so you don\'t wake Arya.','Another week with a roof. You used to think that was normal.']));G.rentOk=G.rentOk||G.money>=0}
+  const fat0=G.fatigue||0;tire(lost?4:(FATIGUE[W.post||'belt']-(W.post==='cages'&&G.items.includes('gloves')?6:0)-(G.items.includes('jacket')?4:0))*(W.home?.5:1));
   const day=G.day;G.day++;save();
   goal('');
   const l=findA('lead');
@@ -1139,7 +1255,7 @@ async function endShift(){
   status();const n=W.ok+W.bad+W.miss;
   const rows=(lost?[['Belt','Broken all night'],['Day\'s pay',eur(0)]]:
     [['Post',POSTS[W.post||'belt'].n],['Done / wrong / missed',`${W.ok} / ${W.bad} / ${W.miss}`],['Accuracy',n?Math.round(100*W.ok/n)+'%':'–'],[W.home?'Half a day\'s pay':'Day\'s pay',eur(W.home?pay:w),1],!W.home&&[N.kind==='rush'?'Bonus (rush night)':'Performance bonus',eur(bonus),1],moodBonus&&[`${L.name}'s good-mood bonus`,eur(moodBonus),1]])
-    .concat([['Food and travel','−'+eur(daily),-1],rentNow&&['Rent','−'+eur(rent()),-1],['Reputation',(rep>=0?'+':'')+rep,rep>0?1:rep<0?-1:0]]).filter(Boolean);
+    .concat([['Food and travel','−'+eur(daily),-1],rentNow&&['Rent','−'+eur(rent()),-1],rentNow&&['Energy and phone','−'+eur(UTIL),-1],['Fatigue',`${fat0}% → ${G.fatigue}%`,G.fatigue>=70?-1:0],['Reputation',(rep>=0?'+':'')+rep,rep>0?1:rep<0?-1:0]]).filter(Boolean);
   const text=lost?'No belt, no pay. Tomorrow has to be better.':W.home?'You go home early with half a day\'s pay and a knot in your stomach.':moodBonus?`A perfect night, and ${L.name} was in a good mood. Lucky you.`:W.ok>=45?`Good shift. ${L.name} nods at you on your way out.`:'You step out into the cold. The sun isn\'t up yet. Your feet know it was a shift.';
   await say({name:'Payslip · day '+day,look:G.me,v:curVest(),kind:curKind()},text,null,
     `<div class="slip">${rows.map(r=>`<div><span>${r[0]}</span><b class="${r[2]>0?'pos':r[2]<0?'minus':''}">${r[1]}</b></div>`).join('')}</div>`);
@@ -1189,7 +1305,7 @@ function startScan(half){
   o.hidden=false;o.querySelectorAll('.k').forEach(b=>b.onclick=()=>scanAns(+b.dataset.i));
   R={mode:'scan',half,t:half===1?0:255,end:half===1?240:480,q:[],next:.2,said:[],coffee:W.coffee,saves:perk('vira'),n:D.length};W.coffee=false;
   renderScan();
-  if(!G.scanDone){G.scanDone=1;toast('Mei','Postcode first. Find its range on the sheet. The sticker number is the driver.')}
+  if(!G.scanDone){G.scanDone=1;toast('Lin','Postcode first. Find its range on the sheet. The sticker number is the driver.')}
 }
 function newLabel(){const D=W.drivers;if(Math.random()<.08){const d=rnd(D);return{ans:D.length,unread:true,name:rnd(NAMES),street:rnd(STREETS)+' '+(1+Math.floor(Math.random()*180)),pc:String(d.lo).slice(0,2)+'?? ??'}}
   const i=Math.floor(Math.random()*D.length);return{ans:i,name:rnd(NAMES),street:rnd(STREETS)+' '+(1+Math.floor(Math.random()*180)),pc:pcFor(D[i])}}
@@ -1206,7 +1322,7 @@ function scanStep(dt){
   if(R.t>=R.end)return endHalf();
   const K=W.night.kind,prog=R.t/480,lvl=(1+G.rank*.06)*(G.items.includes('thermos')?.92:1)*(1-.05*perk('ruxa'));
   R.next-=dt;if(R.next<=0){R.next=(2.3-1.2*prog)/lvl*(K==='rush'?.75:K==='quiet'?1.4:1);
-    if(R.q.length>=8){if(R.saves>0){R.saves--;flash('VEERA SCANNED ONE FOR YOU',true)}else{W.miss++;flash('QUEUE FULL! BELT STOPPED',false);beep(130,.2,'triangle',.06);stressUp(15)}}
+    if(R.q.length>=8){if(R.saves>0){R.saves--;flash('PIPPA SCANNED ONE FOR YOU',true)}else{W.miss++;flash('QUEUE FULL! BELT STOPPED',false);beep(130,.2,'triangle',.06);stressUp(15)}}
     else{R.q.push(newLabel());renderScan()}}
   if($('sBar'))$('sBar').style.width=Math.min(100,W.stress)+'%';
 }
@@ -1221,7 +1337,7 @@ async function startCages(half){
      doors:dr.map((d,i)=>({num:d.num,c:d.c,y:rows[i]}))};W.coffee=false;
   W.phase='sort'+half;goal('Full cages go to the driver door with the same number. Bring back empty cages from the stack. Don\'t let a cage overflow.');
   await fade(false);W.cut=false;
-  if(!G.cagesDone){G.cagesDone=1;toast('Kofi','Read the yellow sheet on the cage, then the number over the door. Same number, same driver. Easy. Until it isn\'t.')}
+  if(!G.cagesDone){G.cagesDone=1;toast('Emeka','Read the yellow sheet on the cage, then the number over the door. Same number, same driver. Easy. Until it isn\'t.')}
 }
 function pop(t,x,y,ok){W.pops.push({t,x,y,ok,l:1.4})}
 function dockInters(){
@@ -1243,7 +1359,7 @@ function cageStep(dt){
   for(const s of R.slots){
     if(s.cage)s.fill+=s.rate*dt*m;else s.wait+=dt*m;
     if((s.cage&&s.fill>=1)||(!s.cage&&s.wait>9)){s.over+=dt;if(s.over>=4){s.over=0;
-      if(R.saves>0){R.saves--;pop('VEERA TIDIED IT',74,s.y-12,true)}else{W.miss++;pop('OVERFLOW '+s.num,74,s.y-12,false);beep(130,.2,'triangle',.06);stressUp(14)}}}}
+      if(R.saves>0){R.saves--;pop('PIPPA TIDIED IT',74,s.y-12,true)}else{W.miss++;pop('OVERFLOW '+s.num,74,s.y-12,false);beep(130,.2,'triangle',.06);stressUp(14)}}}}
   for(const p of W.pops){p.l-=dt;p.y-=dt*10}W.pops=W.pops.filter(p=>p.l>0);
 }
 function drawCage(c,x,y,w,h,fill,num,col,hot){
@@ -1274,7 +1390,7 @@ function supInters(){
   for(const a of W.actors)L.push({id:'a-'+a.id,x:a.x,y:a.y,r:24,label:'Talk to '+a.name,go:()=>talk(a)});
   return L;
 }
-async function goSupport(){if(W.cut)return;W.cut=true;await fade(true);startSupport()}
+async function goSupport(){if(W.cut)return;if((G.fatigue||0)>=70)return say(null,`Fatigue ${G.fatigue}%. Your legs say no. A double shift today would cost more than it pays. Rest in bed instead.`);W.cut=true;await fade(true);startSupport()}
 async function startSupport(){
   const first=!G.met.includes('joost');if(first)G.met.push('joost','mei');
   loadMap('support');W.cut=true;W.phase='support';W.talked=[];W.talks=0;W.sup=null;goal('');status();
@@ -1288,7 +1404,7 @@ async function startSupport(){
     await say(m,m.p.hi);
     await say(j,'"Rules. Lost parcel: find the city from the clues. Torn box, contents fine: re-tape it. Contents broken: return to sender. Paid per parcel. Go."');
     walk(j,[[j.home.x,j.home.y]]);walk(m,[[m.home.x,m.home.y]]);
-  }else toast('Joost',rnd(['Desk is yours. Coffee is mine.','Busy day. Someone shipped a canoe.','Three lost parcels from Groningen again. Always Groningen.']));
+  }else toast('Wim',rnd(['Desk is yours. Coffee is mine.','Busy day. Someone shipped a canoe.','Three lost parcels from Groningen again. Always Groningen.']));
   W.cut=false;goal('Talk to the Support team if you like, then start at the repair desk.');
 }
 function startRepair(){
@@ -1299,7 +1415,7 @@ function startRepair(){
    <div class="keys rkeys">${A.map((a,i)=>`<button class="k" style="--c:${a.c}" data-i="${i}"><kbd>${i+1}</kbd><b>${a.code}</b><span>${a.label}</span></button>`).join('')}</div>`;
   o.hidden=false;o.querySelectorAll('.k').forEach(b=>b.onclick=()=>repAns(+b.dataset.i));
   RP={t:0,max:50+10*perk('mei'),fixed:0,wrong:0,lock:0,cur:newCase()};showCase();
-  if(!G.supShifts)toast('Mei','Read every clue. Invoices and torn postcodes never lie.');
+  if(!G.supShifts)toast('Lin','Read every clue. Invoices and torn postcodes never lie.');
 }
 function showCase(){$('rBox').className='rbox '+RP.cur.kind;$('rKind').textContent=RP.cur.title;$('rClue').textContent=RP.cur.clue}
 function repAns(i){if(!RP||RP.lock>0||W.paused)return;
@@ -1310,14 +1426,14 @@ function repStep(dt){RP.t+=dt;if(RP.lock>0)RP.lock-=dt;
   if(RP.t>=RP.max)endRepair()}
 function endRepair(){const f=RP.fixed,w=RP.wrong;RP=null;$('sortov').hidden=true;$('sortov').innerHTML='';
   W.sup={fixed:f,wrong:w};W.phase='supportDone';goal('20:00. Shift done. Clock out at the door and go home.');
-  toast('Joost',f>=15?'Not bad. Not bad at all.':'Slow day. Happens.')}
+  toast('Wim',f>=15?'Not bad. Not bad at all.':'Slow day. Happens.')}
 async function skipSupport(){if(W.cut)return;W.cut=true;await fade(true);loadMap('room');W.me.x=102;W.me.y=100;await fade(false);await say(null,'You turn around at the door. Maybe another day.');await evening()}
 async function endSupport(){
   if(W.cut)return;W.cut=true;const s=W.sup||{fixed:0,wrong:0};
-  const pay=Math.round((40+2.5*s.fixed)*(1+.2*perk('joost'))),rp=Math.round(s.fixed/4);
-  G.money+=pay;G.rep+=rp;G.supShifts=(G.supShifts||0)+1;G.tired=true;save();status();
-  const rows=[['Parcels fixed',s.fixed],['Wrong calls',s.wrong],['Support pay',eur(pay),1],['Reputation','+'+rp,1],G.rank<2&&['Support shifts for the purple vest',`${Math.min(3,G.supShifts)} / 3`]].filter(Boolean);
-  await say({name:'Support payslip',look:G.me,v:curVest(),kind:curKind()},s.fixed>=15?'Joost signs your sheet without reading it. From him, that is a compliment.':'Joost signs your sheet. "Come back when you can."',null,
+  const pay=Math.round((28+2*s.fixed)*(1+.2*perk('joost'))),rp=Math.round(s.fixed/4);
+  G.money+=pay;G.rep+=rp;G.supShifts=(G.supShifts||0)+1;tire(20);save();status();
+  const rows=[['Parcels fixed',s.fixed],['Wrong calls',s.wrong],['Support pay',eur(pay),1],['Reputation','+'+rp,1],['Fatigue',G.fatigue+'%',G.fatigue>=70?-1:0],G.rank<2&&['Support shifts for the purple vest',`${Math.min(3,G.supShifts)} / 3`]].filter(Boolean);
+  await say({name:'Support payslip',look:G.me,v:curVest(),kind:curKind()},s.fixed>=15?'Wim signs your sheet without reading it. From him, that is a compliment.':'Wim signs your sheet. "Come back when you can."',null,
     `<div class="slip">${rows.map(r=>`<div><span>${r[0]}</span><b class="${r[2]>0?'pos':''}">${r[1]}</b></div>`).join('')}</div>`);
   await fade(true);loadMap('room');W.me.x=102;W.me.y=100;await fade(false);await evening(true);
 }
@@ -1345,10 +1461,10 @@ function drawArya(c,T){const k=W.cat;if(!k)return;
   drawCat(c,k.x,k.y+yb,rows,k.face);
   if(k.sleep&&Math.floor(T*1.5)%2)pxText(c,'Z',k.x+10,k.y-14,1,'#cfd8e6');
   if(k.pet>0)pxText(c,'PRR',k.x,k.y-20,1,'#f2c230');
-  else if(Math.hypot(W.me.x-k.x,W.me.y-k.y)<40){const w=pxW('ARYA',1);c.fillStyle='#0b0d11cc';c.fillRect(Math.round(k.x-w/2-2),Math.round(k.y-23),w+4,9);pxText(c,'ARYA',k.x,Math.round(k.y-21),1,'#f1ede4')}}
+}
 async function petArya(){const k=W.cat;k.pet=3;k.sleep=false;k.face=W.me.x<k.x?-1:1;
   await say(null,rnd(['Arya purrs like a small engine. Your shoulders drop an inch.','Arya headbutts your hand, then looks away as if it never happened.','Arya rolls onto her back. It is a trap. You pet her anyway, and this time she allows it.','Arya climbs into your lap and refuses to move. The world can wait a minute.']));
-  if(G.calmDay!==G.day&&(W.phase==='home'||W.phase==='afternoon')){G.calmDay=G.day;save();await say(null,'You feel calmer. Tonight, pressure will build a little slower.')}}
+  if(G.calmDay!==G.day&&(W.phase==='home'||W.phase==='afternoon')){G.calmDay=G.day;tire(G.items.includes('tower')?-10:-5);save();status();await say(null,'You feel calmer. Tonight, pressure will build a little slower.')}}
 
 /* ================= endings ================= */
 async function ending(){
@@ -1358,7 +1474,7 @@ async function ending(){
   W.phase='end';goal('');await fade(false);
   await say(null,'The board votes unanimously. You are the new CEO of FHL.');
   await say(null,'On your first night as CEO you do not stay on the twentieth floor. At 22:00 you clock in at hall 3, in a black suit.');
-  const lines={marko:'"Took you long enough." He hands you half a cheese sandwich.',shila:'"Fastest promotion in the history of the building. Second only to my record."',vira:'"I painted you a portrait. Shyla helped with the frame. Don\'t ask."',ruxa:'"The bakery supplies the canteen now. You are paying full price."',denis:'"I wrote a song about you. It is mostly about the belt."',ayse:'"I came over from the hospital. Don\'t make it weird."',kofi:'"The choir is singing at your welcome party. You cannot say no to the choir."',ines:'"I designed the new canteen. You approved the budget without reading it. Thank you."'};
+  const lines={marko:'"Took you long enough." He hands you half a cheese sandwich.',shila:'"Fastest promotion in the history of the building. Second only to my record."',vira:'"I painted you a portrait. Nadia helped with the frame. Don\'t ask."',ruxa:'"The bakery supplies the canteen now. You are paying full price."',denis:'"I wrote a song about you. It is mostly about the belt."',ayse:'"I came over from the hospital. Don\'t make it weird."',kofi:'"The choir is singing at your welcome party. You cannot say no to the choir."',ines:'"I designed the new canteen. You approved the budget without reading it. Thank you."'};
   for(const id in lines){const a=findA(id);if(a)await say(a,lines[id])}
   const j=findA('lead');if(j)await say(j,`"Boss." ${j.name} almost smiles.`);
   const Lr=G.learned||[];if(Lr.length){await say(null,'Standing there, you think about everything this building taught you.');for(const id of Lr)await say(null,LESSONS[id])}
@@ -1390,7 +1506,7 @@ function renderPanel(tab){
   if(tab==='career'){
     body=`<h3>${esc(myName())} · ${r.n}</h3><p>${r.vn}. Pay ${eur(r.w)} a shift plus bonus. Food and travel ${eur(daily)} a day. Rent ${eur(rent())} ${rentIn()}. Extra Support shifts done: ${G.supShifts||0}.</p>
     ${G.bills.length?`<h3>Bills</h3><div class="grid" style="margin-bottom:16px">${G.bills.map(b=>`<div class="it"><b>${b.name}</b><span style="color:${b.late?'var(--bad)':'var(--mut)'}">${eur(b.amt)} · ${b.late?'overdue':'pay by day '+b.due}</span><button class="btn" data-pay="${b.id}" ${G.money<b.amt?'disabled':''}>Pay ${eur(b.amt)}</button></div>`).join('')}</div>`:''}
-    ${pr?`<p style="color:var(--acc)">Next: ${pr.r.n}</p><ul class="req">${pr.req.map(x=>`<li class="${x[0]?'y':'n'}">${x[0]?'[x]':'[ ]'} ${x[1]}</li>`).join('')}</ul><p>When you are ready, talk to Ms Fischer in the office during a shift.</p>`:''}
+    ${pr?`<p style="color:var(--acc)">Next: ${pr.r.n}</p><ul class="req">${pr.req.map(x=>`<li class="${x[0]?'y':'n'}">${x[0]?'[x]':'[ ]'} ${x[1]}</li>`).join('')}</ul><p>When you are ready, talk to Ms Brandt in the office during a shift.</p>`:''}
     <ol class="lad">${RANKS.map((x,i)=>`<li class="${i<G.rank?'done':i===G.rank?'now':''}"><canvas class="spr" data-r="${i}"></canvas><div><b>${x.n}</b><span>${x.vn}${x.w?' · '+eur(x.w)+' a shift':''}</span></div></li>`).reverse().join('')}</ol>
     <div class="pfoot"><span>Shifts: ${G.shifts} · Best shift: ${G.best} correct parcels</span><button id="reset">New game</button></div>`;
   }else if(tab==='journal'){
@@ -1400,12 +1516,12 @@ function renderPanel(tab){
   }else if(tab==='people'){
     body=`<h3>Team leaders</h3><p>A different leader runs each night. Any of them, in a good mood, pays a bonus for a perfect shift: zero mistakes, zero missed.</p>
     <div class="grid" style="margin-bottom:18px">${LEADERS.map((l,i)=>`<div class="pp" style="--v:#f5c518"><div class="hd"><canvas class="spr" data-l="${i}"></canvas><div><h4>${l.name}</h4><p style="margin:0;color:var(--acc)">${l.tag}</p></div></div><p>${l.about}</p></div>`).join('')}</div>
-    <h3>Coworkers</h3><p>On each break, go to the canteen and sit with someone. Friendship unlocks their story. On pizza nights every chat counts double. These coworkers and their stories are placeholders.</p><div class="grid">${PEOPLE.map(p=>{const m=G.met.includes(p.id),f=G.fr[p.id];
-      if(!m)return`<div class="pp unk"><h4>???</h4><p>${p.dept?'You will meet them on an extra shift at Support.':'You will meet them on day '+p.meet+'.'}</p></div>`;
+    <h3>Coworkers</h3><p>On each break, go to the canteen and sit with someone. Friendship unlocks their story. On pizza nights every chat counts double. Not everyone gets along: sitting with one can cost you with the other.</p><div class="grid">${PEOPLE.map(p=>{const m=G.met.includes(p.id),f=G.fr[p.id];
+      if(!m)return`<div class="pp unk"><h4>???</h4><p>${p.dept?'You will meet them on an extra shift at Support.':'Someone on belt 3. Talk to them to learn their name.'}</p></div>`;
       return`<div class="pp" style="--v:${p.v}"><div class="hd"><canvas class="spr" data-p="${p.id}"></canvas><div><h4>${p.name}</h4><div class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=f?'f':''}"></i>`).join('')}</div></div></div><p>${p.desc}</p><p style="color:${perk(p.id)?'var(--ok)':'var(--mut)'}">Perk at friendship 2 · ${p.perk[0]}: ${p.perk[1]}${perk(p.id)?' (active)':''}</p>${p.rival?`<p style="color:var(--bad)">Doesn't get along with ${PEOPLE.find(q=>q.id===p.rival).name}. Sitting with one upsets the other.</p>`:''}
       ${p.ch.map((c,i)=>f>=[1,3,5][i]?`<details><summary>${c[0]}</summary><p>${c[1]}</p></details>`:`<details><summary style="color:var(--mut)">Locked · friendship ${[1,3,5][i]}</summary></details>`).join('')}</div>`}).join('')}</div>`;
   }else{
-    body=`<p>You have ${eur(G.money)}.</p><div class="grid">${ITEMS.map(it=>{const own=G.items.includes(it.id);return`<div class="it"><b>${it.n}</b><span>${it.d}</span><button class="btn ${own?'alt':''}" data-buy="${it.id}" ${own||G.money<it.p?'disabled':''}>${own?'Owned':'Order · '+eur(it.p)}</button></div>`}).join('')}</div>`;
+    body=`<p>You have ${eur(G.money)}. Rent ${rentIn()}: ${eur(rent())}.</p>${['Work','Home','Life'].map(cat=>`<h4 class="shcat">${cat}</h4><div class="grid">${ITEMS.filter(it=>it.cat===cat).map(it=>{const own=!it.rep&&G.items.includes(it.id),cd=it.id==='sea'&&G.seaDay&&G.day-G.seaDay<7;return`<div class="it"><b>${it.n}</b><span>${it.d}${it.id==='mum'&&G.mumSent?` Sent so far: ${eur(G.mumSent)}.`:''}</span><button class="btn ${own||cd?'alt':''}" data-buy="${it.id}" ${own||cd||G.money<it.p?'disabled':''}>${own?'Owned':cd?'Next week':(it.rep?'Pay · ':'Order · ')+eur(it.p)}</button></div>`}).join('')}</div>`).join('')}`;
   }
   const el=$('panel');
   el.innerHTML=`<div class="ptop"><div class="tabs">${[['career','Career'],['people','Coworkers'],['journal','Journal'],['shop','Shop']].map(([k,l])=>`<button class="btn" data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div><button class="btn alt" id="pclose">Close</button></div><div class="pbody">${body}</div>`;
@@ -1414,8 +1530,12 @@ function renderPanel(tab){
   el.querySelectorAll('canvas[data-r]').forEach(cv=>{const x=RANKS[+cv.dataset.r];portrait(cv,G.me,x.v,x.suit?1:0)});
   el.querySelectorAll('canvas[data-l]').forEach(cv=>{const l=LEADERS[+cv.dataset.l];portrait(cv,l.look,'#f5c518',0)});
   el.querySelectorAll('canvas[data-p]').forEach(cv=>{const p=PEOPLE.find(q=>q.id===cv.dataset.p);portrait(cv,p.look,p.v,0)});
-  el.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const x=G.bills.find(q=>q.id===b.dataset.pay);if(x&&G.money>=x.amt){G.money-=x.amt;G.bills=G.bills.filter(q=>q!==x);save();status();renderPanel('career')}});
-  el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=ITEMS.find(i=>i.id===b.dataset.buy);if(G.money>=it.p){G.money-=it.p;G.items.push(it.id);save();status();renderPanel('shop')}});
+  el.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const x=G.bills.find(q=>q.id===b.dataset.pay);if(x&&G.money>=x.amt){G.money-=x.amt;G.bills=G.bills.filter(q=>q!==x);if(x.id==='mum')note('Mum sends a photo of the fixed roof. In the corner of the picture you see your old bedroom window. You stare at it longer than you expected.');toast('Paid',x.name);save();status();renderPanel('career')}});
+  el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=ITEMS.find(i=>i.id===b.dataset.buy);if(G.money<it.p)return;G.money-=it.p;
+    if(it.id==='mum'){G.mumSent=(G.mumSent||0)+100;note(G.mumSent===100?'Mum calls in the morning. She cries a little, then pretends it was the onions. "You should keep it for yourself." She does not send it back.':rnd(['A photo from Mum: the roof, fixed. Or a new coat. Or just her, smiling, holding a cake she baked with "your" money.','Mum tells the neighbours her child works for a big international company. Technically, she is right.']))}
+    else if(it.id==='sea'){G.seaDay=G.day;G.fatigue=0;note('You remember the sea from yesterday. Grey water, cold wind, chips in a paper cone. For one day, nobody needed a parcel from you.')}
+    else{G.items.push(it.id);if(W.map==='room'){const c=W.cache.getContext('2d');MAPS.room.bg(c)}}
+    toast('Shop',it.rep?it.n+'. Done.':it.n+'. It\'s yours.');save();status();renderPanel('shop')});
   if($('reset')){let armed=false;$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Sure? Click again to erase your progress';return}G=fresh();save();W.on=false;app.innerHTML='';render()}}
   $('pclose').focus({preventScroll:true});
 }
