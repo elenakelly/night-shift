@@ -806,7 +806,8 @@ function buildGame(){
   const tok={};W.tok=tok;requestAnimationFrame(function L(ts){if(W.tok!==tok||!$('cv'))return;loop(ts);requestAnimationFrame(L)});
 }
 function view(){const st=$('stage'),cw=st.clientWidth,ch=st.clientHeight,M=MAPS[W.map]||{w:400,h:300};
-  const k=Math.min(8,Math.max(2,Math.round(Math.min(cw/330,ch/140)),Math.ceil(Math.max(cw/M.w,ch/M.h))));
+  const dpr=Math.min(3,Math.max(1,Math.round(window.devicePixelRatio||1))),kFit=Math.min(cw/190,ch/180,3.5),kAll=Math.min(cw/M.w,ch/M.h);
+  const k=Math.max(1,Math.round(Math.min(8,Math.max(kFit,kAll))*dpr)/dpr);
   const vw=Math.ceil(cw/k),vh=Math.ceil(ch/k);
   const cx=vw>=M.w?-Math.floor((vw-M.w)/2):Math.round(Math.max(0,Math.min(M.w-vw,W.me.x-vw/2)));
   const cy=vh>=M.h?-Math.floor((vh-M.h)/2):Math.round(Math.max(0,Math.min(M.h-vh,W.me.y-12-vh/2)));
