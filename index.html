@@ -235,6 +235,7 @@ details p{color:#d8dee8!important;font-size:19px!important;margin:4px 0!importan
 .stress{position:absolute;left:10px;top:8px;width:min(180px,42%)}
 .stress span{font-size:17px;color:var(--mut)}
 .stress div{height:12px;background:#05070a;border:2px solid #0a0c10;box-shadow:inset 0 0 0 1px var(--line);margin-top:2px}
+.stress .fat i{background:#62d69e!important}.stress .fat{height:8px!important}
 .stress i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#f2c230 0 6px,#ff5a5a 6px 12px)}
 .fb{position:absolute;left:50%;top:20%;transform:translate(-50%,0);font:700 22px "DotGothic16";white-space:nowrap;opacity:0;pointer-events:none;text-shadow:3px 3px 0 #000}
 .fb.show{opacity:1}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
@@ -633,7 +634,7 @@ const MAPS={
      c.fillStyle='#ff7a1a';c.fillRect(276,d.y-14,20,1);const t=String(d.num),tw=pxW(t,1)||10;c.fillStyle='#f2c230';c.fillRect(266-tw/2-2,d.y-19,tw+4,8);pxText(c,t,266,d.y-18,1,'#1a1206')}
    for(let i=0;i<3;i++)drawCage(c,144+i*3,160-i*2,26,16,0,null,'#9aa3ad',false);
    if(W.held){const x=Math.round(W.me.x+(W.me.face<0?-24:8)),y=Math.round(W.me.y-17);drawCage(c,x,y,16,16,W.held.full?W.held.fill:0,W.held.full?W.held.num:null,'#9aa3ad',false)}
-   c.fillStyle='#0b0d11';c.fillRect(96,16,108,8);pxText(c,'PRESSURE',118,17,1,'#9aa4b2');c.fillStyle='#2a3039';c.fillRect(136,18,64,4);c.fillStyle='#ff5a5a';c.fillRect(136,18,Math.round(64*Math.min(1,W.stress/100)),4);
+   c.fillStyle='#0b0d11';c.fillRect(96,16,108,8);pxText(c,'PRESSURE',118,17,1,'#9aa4b2');c.fillStyle='#2a3039';c.fillRect(136,18,64,4);c.fillStyle='#ff5a5a';c.fillRect(136,18,Math.round(64*Math.min(1,W.stress/100)),4);c.fillStyle='#0b0d11';c.fillRect(96,24,108,7);pxText(c,'TIRED',124,25,1,'#9aa4b2');c.fillStyle='#2a3039';c.fillRect(136,26,64,3);c.fillStyle='#62d69e';c.fillRect(136,26,Math.round(64*Math.min(1,(G.fatigue||0)/100)),3);
   },
   inters:dockInters},
  hall:{w:468,h:300,spawn:[33,275],
@@ -740,7 +741,7 @@ const HOWTO=`<h3>How to play</h3>
  <p><b>Move:</b> arrow keys or WASD, or tap where you want to go. <b>Act / next line:</b> E, Space, Enter or the orange button. <b>Pause and save:</b> P, Esc or the II button.</p>
  <p><b>Your days:</b> afternoons at home (rest, an extra shift at Support, your laptop), nights at the sorting centre. Clock in, work your post, sit with someone on the break, clock out.</p>
  <p><b>The posts:</b> Belt (sticker number = cage number), Scanner (postcode → driver sticker) and Cage runner (full cages to the right driver door). Number keys or the buttons on screen.</p>
- <p><b>Watch:</b> money, rent day, bills and your fatigue. Cages tire you more than the belt. Rest, sleep, and pet Arya.</p>
+ <p><b>Watch:</b> money, rent day, bills and your body. Fatigue builds up while you work (cages most, the belt least) and faster when you are under pressure. Pressure builds with every mistake, a break only eases it, and some of it follows you into the next night. Sleep, rest and pet Arya.</p>
  <p><b>People:</b> everyone is there from the first night. Talk to them to learn their names. Sit with them on breaks to hear their stories. Not everyone gets along.</p>`;
 const ABOUT=`<h3>About</h3><p>Night Shift is a small story about night work, the people who do it, and the lives they carry with them.</p>
  <p style="border:2px dashed #3a4252;padding:10px 14px;color:#cfd8e6">This is a work of fiction. It is not based on true events. Names, characters, companies and incidents are products of the author's imagination. Any resemblance to actual persons, living or dead, or to actual companies or events is purely coincidental.</p>`;
@@ -958,6 +959,12 @@ const pace=()=>1+G.rank*.04+paceStep()*.08;
 const gear=()=>(G.items.includes('thermos')?.92:1)*(G.items.includes('ring')?.9:1)*(G.items.includes('insoles')?.95:1);
 function tire(n){G.fatigue=Math.max(0,Math.min(100,Math.round((G.fatigue||0)+n)))}
 const fatMul=()=>1+Math.max(0,(G.fatigue||0)-50)/125;
+function workTire(dt,len,mode){
+  const base=FATIGUE[mode]-(mode==='cages'&&G.items.includes('gloves')?6:0)-(G.items.includes('jacket')?4:0);
+  W.fatAcc=(W.fatAcc||0)+base/(2*len)*dt*(1+Math.min(100,W.stress)/150);
+  while(W.fatAcc>=1){W.fatAcc-=1;tire(1);hud()}
+  const f=$('fBar');if(f)f.style.width=(G.fatigue||0)+'%';
+}
 function note(t){G.notes=(G.notes||[]).concat(t)}
 const PROMO_NOTE=['',
  'You wake up and the blue vest is hanging on the chair. A week ago you could not afford the bus. Today you have a contract with your name spelled right.',
@@ -1039,7 +1046,7 @@ async function callSick(){
   if(broken)await say(null,'The belt broke tonight anyway. Nobody worked, nobody got paid, and you did not even pay for the bus. Lucky.');
   else if(G.sick.length>=3){rep-=10;await say({name:'Ms Brandt (email)',look:BOSS.look,v:BOSS.v,kind:0},'"That is your third sick night this week. HR would like a word."')}
   const rentNow=G.day%7===0,day=G.day;
-  G.money-=FOOD;if(rentNow)G.money-=rent()+UTIL;G.rep=Math.max(0,G.rep+rep);tire(-35);G.tonight=null;G.day++;save();status();
+  G.money-=FOOD;if(rentNow)G.money-=rent()+UTIL;G.rep=Math.max(0,G.rep+rep);tire(-35);G.lastStress=0;G.tonight=null;G.day++;save();status();
   const rows=[['Day\'s pay',eur(0)],['Food','−'+eur(FOOD),-1],['Bus fare',eur(0)],rentNow&&['Rent','−'+eur(rent()),-1],rentNow&&['Energy and phone','−'+eur(UTIL),-1],['Fatigue',G.fatigue+'%',0],['Reputation',(rep>=0?'+':'')+rep,rep<0?-1:0]].filter(Boolean);
   await say({name:'Night off · day '+day,look:G.me,v:curVest(),kind:curKind()},broken?'A free night that cost you almost nothing. The best kind.':'You sleep. The guilt sleeps next to you.',null,
     `<div class="slip">${rows.map(r=>`<div><span>${r[0]}</span><b class="${r[2]>0?'pos':r[2]<0?'minus':''}">${r[1]}</b></div>`).join('')}</div>`);
@@ -1075,9 +1082,11 @@ async function startShift(){
   const tn=G.tonight||rollNight();G.tonight=null;W.night={...tn,L:LEADERS[tn.li]};
   W.drivers=makeDrivers();W.post=G.rank<1?'belt':rnd(['belt','scan','cages']);W.held=null;
   loadMap('hall');W.cut=true;
-  Object.assign(W,{phase:'arrive',ok:0,bad:0,miss:0,warn:0,stress:0,home:false,talked:[],talks:0,breakMax:BREAK+LD().brk+(perk('kofi')?8:0),breakLeft:BREAK+LD().brk+(perk('kofi')?8:0),late:0,lateWarned:false,coffee:false});
+  const carry=Math.round(Math.min(60,(G.lastStress||0)*.35+Math.max(0,(G.fatigue||0)-40)*.6)*(G.calmDay===G.day?.5:1));
+  Object.assign(W,{phase:'arrive',fat0:G.fatigue||0,fatAcc:0,ok:0,bad:0,miss:0,warn:0,stress:carry,home:false,talked:[],talks:0,breakMax:BREAK+LD().brk+(perk('kofi')?8:0),breakLeft:BREAK+LD().brk+(perk('kofi')?8:0),late:0,lateWarned:false,coffee:false});
   goal(GOALS.arrive);status();
   await fade(false);
+  if(carry>=15)await say(null,`Pressure ${carry}%. `+(carry>=35?'Last night is still in your shoulders, and your body is tired. You start the shift already tense.':'A bit of yesterday comes with you. You start the shift slightly tense.'));
   if(nb){const a=findA(nb.id);await walk(a,[[a.x,157],[70,250]]);a.face=-1;W.me.face=1;
     await say(a,nb.hi);walk(a,[[a.x,157],[a.home.x,157],[a.home.x,a.home.y]]);
     await say(null,'Belt 3 is full of strangers in vests. Nobody tells you their name. On the break, maybe, if you sit down next to them.')}
@@ -1168,7 +1177,7 @@ async function bossTalk(a){
 }
 function route(a,pts){a.path=pts.map(p=>({x:p[0],y:p[1]}));a.free=true}
 function startBreak(){
-  W.phase='break';W.breakLeft=W.breakMax;goal(GOALS.break);beep(660,.15,'sine',.06);setTimeout(()=>beep(880,.2,'sine',.06),180);
+  W.phase='break';W.breakLeft=W.breakMax;W.stress=Math.max(0,W.stress-12);goal(GOALS.break);beep(660,.15,'sine',.06);setTimeout(()=>beep(880,.2,'sine',.06),180);
   toast(LD().name,LD().brkLine+(W.night.pizza?' Pizza is on the table!':''));
   for(const a of W.actors){if(a.p.seat)route(a,[[a.home.x,157],[DOORX,157],[DOORX,203],a.p.seat]);if(a.id==='lead')route(a,[[a.x,157],[DOORX-6,157],[DOORX-6,203],[382,276]])}
 }
@@ -1200,7 +1209,7 @@ function startSort(half){
   W.phase='sort'+half;goal(W.night.mood==='good'?'Parcels into the cage with the same number. Zero mistakes and zero missed tonight means a bonus.':'Read the sticker number, put the parcel in the cage with the same number.');
   const o=$('sortov');
   o.innerHTML=`<div class="scene" id="scene"><div class="racks"></div><div class="belt" id="belt"></div><div class="end"></div><div class="lay" id="lay"></div>
-   <div class="stress"><span>Pressure</span><div><i id="sBar"></i></div></div><div class="fb" id="fb"></div></div>
+   <div class="stress"><span>Pressure</span><div><i id="sBar"></i></div><span>Tired</span><div class="fat"><i id="fBar"></i></div></div><div class="fb" id="fb"></div></div>
    <div class="keys" style="grid-template-columns:repeat(${CH.length},minmax(0,1fr))">${CH.map((c,i)=>`<button class="k" style="--c:${c.c}" data-i="${i}"><kbd>${i+1}</kbd><b>${c.code}</b><span>${c.city}</span></button>`).join('')}</div>`;
   o.hidden=false;o.querySelectorAll('.k').forEach(b=>b.onclick=()=>sort(+b.dataset.i));
   R={mode:'belt',half,t:half===1?0:255,end:half===1?240:480,pk:[],next:.5,off:0,CH,n,said:[],coffee:W.coffee,saves:perk('vira')};W.coffee=false;
@@ -1218,6 +1227,7 @@ function spawn(){
 const activeP=()=>{let a=null;for(const p of R.pk)if(!a||p.x>a.x)a=p;return a};
 function flash(t,ok){clearTimeout(fbT);const f=$('fb');if(!f)return;f.textContent=t;f.className='fb show '+(ok?'ok':'bad');fbT=setTimeout(()=>$('fb')&&($('fb').className='fb'),650)}
 function stressUp(n){
+  W.fatAcc=(W.fatAcc||0)+.5;
   const L=LD();W.stress+=n*(1-.15*perk('marko'))*(G.items.includes('shoes')?.7:1)*(R.coffee?.8:1)*L.stress*(W.night.mood==='bad'?1.25:1)*fatMul()*(G.items.includes('headphones')?.9:1)*(lateBill('dentist')?1.2:1)*(G.calmDay===G.day?.9:1);
   if(W.stress>=100){W.warn++;W.stress=40;beep(110,.4,'sawtooth',.06);
     toast(L.name,L.warn[W.warn-1]);
@@ -1232,7 +1242,7 @@ function sort(i){
 }
 function sortStep(dt){
   if(W.home)return;
-  R.t+=dt*240/HALF;
+  R.t+=dt*240/HALF;workTire(dt,HALF,'belt');
   [[110,0],[330,1],[420,2]].forEach(([at,i])=>{if(R.t>=at&&R.t<R.end&&!R.said.includes(at)){R.said.push(at);toast(LD().name,LD().lines[i])}});
   if(R.t>=R.end)return endHalf();
   const K=W.night.kind,W0=$('scene').clientWidth,prog=R.t/480,lvl=pace()*gear()*(1-.05*perk('ruxa')),spd=W0/((9-4*prog)/lvl);
@@ -1262,7 +1272,7 @@ async function endShift(){
   const daily=FOOD+(G.items.includes('bike')||(lost&&perk('denis')>=2)?0:BUS),rentNow=G.day%7===0;
   G.money+=pay-daily;G.rep=Math.max(0,G.rep+rep);if(!lost)G.shifts++;G.best=Math.max(G.best,W.ok);
   if(rentNow){G.money-=rent()+UTIL;if(G.money>=0)note(!G.rentOk?'Rent paid. All of it, on time. You read the bank message twice. A month ago that number would have been a joke.':rnd(['Rent paid again. Nobody claps for this. You clap for yourself, quietly, so you don\'t wake Arya.','Another week with a roof. You used to think that was normal.']));G.rentOk=G.rentOk||G.money>=0}
-  const fat0=G.fatigue||0;tire(lost?4:(FATIGUE[W.post||'belt']-(W.post==='cages'&&G.items.includes('gloves')?6:0)-(G.items.includes('jacket')?4:0))*(W.home?.5:1));
+  const fat0=W.fat0??(G.fatigue||0);if(lost)tire(4);G.lastStress=lost?0:Math.round(Math.min(100,W.stress));
   const day=G.day;G.day++;save();
   goal('');
   const l=findA('lead');
@@ -1316,7 +1326,7 @@ function startScan(half){
   W.phase='sort'+half;goal('Scan each parcel, find its driver on the route sheet, print the sticker.');
   const o=$('sortov');
   o.innerHTML=`<div class="scanwrap"><div class="sheet"><b>Route sheet · tonight</b>${D.slice().sort((a,b)=>a.lo-b.lo).map(d=>`<div><span>${d.lo} – ${d.hi}</span><i style="--c:${d.c}">${d.num}</i></div>`).join('')}<div><span>Label unreadable</span><i style="--c:#ff5a5a">MANUAL</i></div></div>
-    <div class="scanpc"><div class="stress"><span>Pressure</span><div><i id="sBar"></i></div></div><div class="slabel" id="sLab"></div><div class="squeue"><span>Waiting at the scanner</span><div id="sQ"></div></div><div class="fb" id="fb"></div></div></div>
+    <div class="scanpc"><div class="stress"><span>Pressure</span><div><i id="sBar"></i></div><span>Tired</span><div class="fat"><i id="fBar"></i></div></div><div class="slabel" id="sLab"></div><div class="squeue"><span>Waiting at the scanner</span><div id="sQ"></div></div><div class="fb" id="fb"></div></div></div>
    <div class="keys" style="grid-template-columns:repeat(${opts.length},minmax(0,1fr))">${opts.map((x,i)=>`<button class="k" style="--c:${x.c}" data-i="${i}"><kbd>${i+1}</kbd><b>${x.t}</b><span>${i<D.length?'Print sticker':'Hand-check'}</span></button>`).join('')}</div>`;
   o.hidden=false;o.querySelectorAll('.k').forEach(b=>b.onclick=()=>scanAns(+b.dataset.i));
   R={mode:'scan',half,t:half===1?0:255,end:half===1?240:480,q:[],next:.2,said:[],coffee:W.coffee,saves:perk('vira'),n:D.length};W.coffee=false;
@@ -1333,7 +1343,7 @@ function scanAns(i){if(!R||R.mode!=='scan'||W.paused||W.home)return;const c=R.q[
   else{W.bad++;flash('WRONG DRIVER: '+(c.unread?'MANUAL':W.drivers[c.ans].num),false);beep(160,.18,'sawtooth');stressUp(22)}
   R.q.shift();renderScan()}
 function scanStep(dt){
-  if(W.home)return;R.t+=dt*240/HALF;
+  if(W.home)return;R.t+=dt*240/HALF;workTire(dt,HALF,'scan');
   [[110,0],[330,1],[420,2]].forEach(([at,i])=>{if(R.t>=at&&R.t<R.end&&!R.said.includes(at)){R.said.push(at);toast(LD().name,LD().lines[i])}});
   if(R.t>=R.end)return endHalf();
   const K=W.night.kind,prog=R.t/480,lvl=pace()*gear()*(1-.05*perk('ruxa'));
@@ -1368,7 +1378,7 @@ function dockInters(){
   return L;
 }
 function cageStep(dt){
-  if(W.home||W.cut)return;R.t+=dt*240/CHALF;
+  if(W.home||W.cut)return;R.t+=dt*240/CHALF;workTire(dt,CHALF,'cages');
   [[110,0],[330,1],[420,2]].forEach(([at,i])=>{if(R.t>=at&&R.t<R.end&&!R.said.includes(at)){R.said.push(at);toast(LD().name,LD().lines[i])}});
   if(R.t>=R.end)return endHalf();
   const K=W.night.kind,m=(K==='rush'?1.35:K==='quiet'?.7:1)*pace()*(1-.05*perk('ruxa'))*gear();
