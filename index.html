@@ -998,6 +998,76 @@ async function morning(){
     await say(null,'"SUPPORT needs extra hands. Afternoons, 14:00 to 20:00. Damaged and lost parcels. Ask for Wim."')}
   else if(P.amt)await say(null,`Due in ${P.days} days. You can pay it from your laptop. An extra shift at Support would help.`);
 }
+/* ================= life outside the warehouse ================= */
+const HANG={
+ marko:['"Chess in the park, 14:00. I bring the board, you bring your excuses."','You lose three games. He explains every one of them. You have not laughed this much in weeks.'],
+ ruxa:['"The Romanian shop has fresh cozonac. I am buying two. One is yours if you come now."','You eat it on a bench in the cold, tearing pieces with your hands. She tells you about her grandmother\'s kitchen.'],
+ shila:['"Coffee. Fifteen minutes. I don\'t do long coffees."','It lasts two hours. She talks faster than she scans. You find out she wanted to be a pilot.'],
+ vira:['"Movie at mine? I always fall asleep in the first twenty minutes. It\'s a tradition."','She falls asleep after twelve minutes. You finish the film alone on her sofa, with her cat on your feet. It is perfect.'],
+ joost:['"Going fishing at the canal. You don\'t have to fish. You just have to be quiet."','You catch nothing. He catches nothing. He says it was a very good day.'],
+ mei:['"I made too many dumplings. This is not a question, come eat."','You fold dumplings badly. She refolds them without saying anything. That is how you know she likes you.'],
+ denis:['"Karaoke tonight before shift?? Say yes. Say yes. SAY YES."','He sings three songs about heartbreak with total commitment. Half the bar claps. The other half leaves.'],
+ ayse:['"Study break. Come quiz me on bones before I cry."','There are 206 of them. By the end you know 30 and she knows all of them. She hugs you at the door.'],
+ kofi:['"I cooked too much jollof again. Come, before I eat all of it."','It is the best thing you have eaten since you arrived in this country. He refuses to give you the recipe.'],
+ ines:['"Walk with me? I want to show you a building. It\'s ugly, but it\'s honest."','She shows you six buildings. You will never walk past a balcony the same way again.']};
+const CHAT={
+ marko:'He sends one photo of a chessboard, no text. Then: "Your move." You play by message all afternoon.',
+ ruxa:'She sends you twelve voice messages in Romanian by mistake, then one in English: "Sorry. Also, Leyla is still annoying."',
+ shila:'She sends a screenshot of her scanning record. Then: "Beat that." You cannot.',
+ vira:'She sends a blurry photo of her cat. Then another. Then eleven more.',
+ joost:'He writes like a letter. "Dear colleague. The weather is grey. Regards, Wim." You love it.',
+ mei:'She sends a picture of a parcel she found that was lost for two years. "Closure," she writes.',
+ denis:'He sends forty memes in ten minutes. Three of them are actually funny.',
+ ayse:'She sends a photo of her anatomy book. "Kill me." You send a skeleton emoji. She sends ten back.',
+ kofi:'He sends a voice note of himself singing. Badly, on purpose. You play it twice.',
+ ines:'She sends a sketch of the sorting hall, redesigned with windows. "One day," she writes.'};
+const CRUSH_OK=['ruxa','shila','vira','mei','denis','ayse','ines'];
+const LIFE=()=>G.life||(G.life={bff:null,last:0,decl:0,crush:null});
+function bestFriend(){const L=PEOPLE.filter(p=>G.met.includes(p.id)&&G.fr[p.id]>=4).sort((a,b)=>(G.fp[b.id]||0)-(G.fp[a.id]||0));return L[0]||null}
+const phoneOf=p=>({name:p.name+' · phone',look:p.look,v:p.v});
+async function lifeDay(){
+  const L=LIFE();if(G.day<3)return;
+  // a best friend appears
+  const bf=bestFriend();
+  if(bf&&L.bff!==bf.id&&(!L.bff||(G.fp[bf.id]||0)>(G.fp[L.bff]||0)+3)){const first=!L.bff;L.bff=bf.id;save();
+    await say(null,first?`Your phone has a new name in "favourites". ${bf.name}. You did not decide that, it just happened, somewhere between the belt and the canteen. You have a best friend here.`:`Lately it is ${bf.name} you text first. Funny how that changes.`);return}
+  if(!L.bff)return;
+  const p=PEOPLE.find(q=>q.id===L.bff);
+  // the one-sided crush
+  if(await crushStep(p))return;
+  if(G.day-L.last<2||Math.random()>.6)return;
+  L.last=G.day;save();
+  const h=HANG[p.id],c=await say(phoneOf(p),h[0],['Go out (about €15)','Just chat','Not today']);
+  if(c===0){G.money-=15;tire(6);G.calmDay=G.day;fr(G,p.id,2);L.decl=0;L.outs=(L.outs||0)+1;save();status();
+    await say(null,L.outs===1?h[1]:rnd([`You end up walking for hours with ${p.name}, talking about everything except parcels. Then, of course, about parcels.`,`${p.name} tells you about home. You tell ${p.name} about yours. For an afternoon, neither of you is a vest with a number.`,`You laugh so hard with ${p.name} that a stranger smiles at you on the tram. You forgot that feeling.`,`Cheap food, a long table, ${p.name} stealing your fries. You did not know how much you needed an afternoon like this.`]));await say(null,'You will be a bit more tired tonight. You do not care. Tonight, pressure will build a little slower.')}
+  else if(c===1){fr(G,p.id,1);L.decl=0;save();await say(null,CHAT[p.id])}
+  else{L.decl++;if(L.decl>=3){fr(G,p.id,-1);L.decl=0;save();await say(null,`"Ok." Just that. ${p.name} has asked you three times now and you said no three times. Friendships need time too.`)}
+    else await say(null,`"Ok, next time!" You put the phone face down and stare at the ceiling.`)}
+}
+async function crushStep(p){
+  const L=LIFE(),k=L.crush;
+  if(!k){if(!CRUSH_OK.includes(p.id)||G.fr[p.id]<4||Math.random()>.35)return false;
+    L.crush={id:p.id,stage:1,day:G.day};save();
+    await say(null,`Something is different with ${p.name} lately. A coffee waiting at your spot on the belt before you arrive. A message at 03:00 from across the hall: "you look tired, take care of yourself". You think it is just ${p.name} being nice.`);return true}
+  const q=PEOPLE.find(x=>x.id===k.id);if(k.stage>=9||G.day-k.day<2)return false;
+  if(k.stage===1){k.stage=2;k.day=G.day;save();
+    await say(null,`Ruben catches you at the lockers. "So... you and ${q.name}, huh?" You have no idea what he is talking about. He winks. You still have no idea.`);
+    await say(phoneOf(q),`"Hey. Are you free Saturday? Not like... with everyone. Just us. Dinner maybe?"`);
+    const c=await say(null,`You read it three times. You care about ${q.name} a lot. Just not like that.`,['Be honest: only as a friend','Make a joke and change the subject']);
+    if(c===0){k.stage=3;fr(G,q.id,-2);save();
+      await say(phoneOf(q),'"Oh. Okay. No, of course. I just thought... never mind. It\'s fine."');
+      await say(null,'It does not feel fine. But it feels true. You sleep badly.')}
+    else{k.stage=4;save();await say(null,'You send a joke about the leader\'s haircut. A minute later: "haha. ok." You feel like you dodged something. You did not.')}
+    return true}
+  if(k.stage===4){k.stage=3;k.day=G.day;fr(G,q.id,-3);save();
+    await say(null,`At the end of the shift, ${q.name} is waiting outside with flowers. Half of belt 3 sees it. Ruben whistles.`);
+    await say(null,`You have to say it now, in the car park, at six in the morning. You only see ${q.name} as a friend. ${q.name} nods too fast, says "yeah, yeah, of course", and walks to the bus without looking back.`);
+    await say(null,'Waiting made it worse. You know that now.');return true}
+  if(k.stage===3&&G.day-k.day>=3){k.stage=9;fr(G,q.id,3);save();
+    await say(phoneOf(q),`"Hey. I'm sorry I made it weird. I think I was lonely, and you were kind to me, and I mixed it up. Friends? Real ones?"`);
+    await say(null,`You write back "always". Then you add a stupid emoji so it does not feel too serious. ${q.name} sends three back.`);
+    note(`You think about ${q.name} this morning. Being somebody\'s safe person is a strange kind of responsibility. You are glad you were honest. Mostly.`);return true}
+  return false}
 async function dayStart(){
   W.cut=true;W.noVest=false;loadMap('room');W.me.x=70;W.me.y=86;W.phase='';goal('');status();
   await fade(false);
@@ -1010,6 +1080,7 @@ async function dayStart(){
   for(const id of (G.reflect||[])){const q=PEOPLE.find(x=>x.id===id);await say(null,`You wake up still thinking about ${q.name}.`);await say(null,LESSONS[id]);await say(null,G.money<RENT?'Your own problems are still there. They just feel a size smaller this morning.':'You look around your small room for a while. It is enough. It is more than enough.')}
   if((G.reflect||[]).length){G.reflect=[];save()}
   await morning();
+  await lifeDay();
   if(G.day===1)await say(null,'Your first shift is tonight. The vest is hanging on the chair. It still looks too big.');
   if(G.supportOpen){await say(null,'13:00. The afternoon is yours.');
     W.cut=false;W.phase='afternoon';goal('Afternoon. Take an extra shift at Support (the door), or rest in bed until the night shift.')}
@@ -1556,7 +1627,7 @@ function renderPanel(tab){
     <div class="grid" style="margin-bottom:18px">${LEADERS.map((l,i)=>`<div class="pp" style="--v:#f5c518"><div class="hd"><canvas class="spr" data-l="${i}"></canvas><div><h4>${l.name}</h4><p style="margin:0;color:var(--acc)">${l.tag}</p></div></div><p>${l.about}</p></div>`).join('')}</div>
     <h3>Coworkers</h3><p>On each break, go to the canteen and sit with someone. Friendship unlocks their story. On pizza nights every chat counts double. Not everyone gets along: sitting with one can cost you with the other.</p><div class="grid">${PEOPLE.map(p=>{const m=G.met.includes(p.id),f=G.fr[p.id];
       if(!m)return`<div class="pp unk"><h4>???</h4><p>${p.dept?'You will meet them on an extra shift at Support.':'Someone on belt 3. Talk to them to learn their name.'}</p></div>`;
-      return`<div class="pp" style="--v:${p.v}"><div class="hd"><canvas class="spr" data-p="${p.id}"></canvas><div><h4>${p.name}</h4><div class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=f?'f':''}"></i>`).join('')}</div></div></div><p>${p.desc}</p><p style="color:${perk(p.id)?'var(--ok)':'var(--mut)'}">Perk at friendship 2 · ${p.perk[0]}: ${p.perk[1]}${perk(p.id)?' (active)':''}</p>${p.rival?`<p style="color:var(--bad)">Doesn't get along with ${PEOPLE.find(q=>q.id===p.rival).name}. Sitting with one upsets the other.</p>`:''}
+      return`<div class="pp" style="--v:${p.v}"><div class="hd"><canvas class="spr" data-p="${p.id}"></canvas><div><h4>${p.name}${(G.life||{}).bff===p.id?' <span style="color:var(--acc);font-size:13px">★ best friend</span>':''}</h4><div class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=f?'f':''}"></i>`).join('')}</div></div></div><p>${p.desc}</p><p style="color:${perk(p.id)?'var(--ok)':'var(--mut)'}">Perk at friendship 2 · ${p.perk[0]}: ${p.perk[1]}${perk(p.id)?' (active)':''}</p>${p.rival?`<p style="color:var(--bad)">Doesn't get along with ${PEOPLE.find(q=>q.id===p.rival).name}. Sitting with one upsets the other.</p>`:''}
       ${p.ch.map((c,i)=>f>=[1,3,5][i]?`<details><summary>${c[0]}</summary><p>${c[1]}</p></details>`:`<details><summary style="color:var(--mut)">Locked · friendship ${[1,3,5][i]}</summary></details>`).join('')}</div>`}).join('')}</div>`;
   }else{
     body=`<p>You have ${eur(G.money)}. Rent ${rentIn()}: ${eur(rent())}.</p>${['Work','Home','Life'].map(cat=>`<h4 class="shcat">${cat}</h4><div class="grid">${ITEMS.filter(it=>it.cat===cat).map(it=>{const own=!it.rep&&G.items.includes(it.id),cd=it.id==='sea'&&G.seaDay&&G.day-G.seaDay<7;return`<div class="it"><b>${it.n}</b><span>${it.d}${it.id==='mum'&&G.mumSent?` Sent so far: ${eur(G.mumSent)}.`:''}</span><button class="btn ${own||cd?'alt':''}" data-buy="${it.id}" ${own||cd||G.money<it.p?'disabled':''}>${own?'Owned':cd?'Next week':(it.rep?'Pay · ':'Order · ')+eur(it.p)}</button></div>`}).join('')}</div>`).join('')}`;
