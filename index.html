@@ -116,6 +116,9 @@ h1 span{color:var(--acc)}
 .card .when{color:var(--acc);font:700 16px "DotGothic16"}
 .card h2{font-size:clamp(28px,4vw,40px);margin:6px 0 16px}
 .card p{max-width:60ch;margin:0 0 12px}
+.epi{position:absolute;inset:0;z-index:5;background:#05070a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-bottom:30%}
+.epi h2{font-family:"Press Start 2P",monospace;font-size:clamp(14px,3vw,24px);color:var(--acc);text-align:center;margin:0}
+.epi canvas{width:48px;height:96px}
 .shcat{margin:14px 0 6px;font-size:18px;color:var(--acc)}
 body.onmenu>header{display:none}
 .mainmenu{margin-top:4vh;text-align:center;max-width:620px}
@@ -293,9 +296,9 @@ const RANKS=[
  {n:'Sorter',v:'#2f6fe0',vn:'Blue vest',w:110,rep:0,need:[g=>g.day>7,'Finish your first week (it comes automatically)']},
  {n:'Support',v:'#8b5cf6',vn:'Purple vest',w:135,rep:100,need:[g=>(g.supShifts||0)>=3,'Three extra shifts at Support']},
  {n:'Team leader',v:'#f5c518',vn:'Yellow vest',w:170,rep:180,need:[g=>g.fr.marko>=3,'Bogdan vouches for you (friendship 3)']},
- {n:'Manager',v:'#e03131',vn:'Red vest',w:250,rep:280,cost:1500},
- {n:'Site director',v:'#4a505a',suit:1,vn:'Grey suit',w:380,rep:400,cost:3000,need:[g=>cnt(g,3)>=4,'Four coworkers at friendship 3']},
- {n:'CEO',v:'#1b1d22',suit:1,vn:'Black suit',w:0,rep:540,need:[g=>cnt(g,5)>=5,'Five coworkers at friendship 5']}];
+ {n:'Manager',v:'#e03131',vn:'Red vest',w:250,rep:280,cost:1500,need:[g=>cnt(g,3)>=3,'Three coworkers at friendship 3']},
+ {n:'IT support',v:'#14b8a6',kind:2,vn:'A lanyard and your own clothes',w:165,day:1},
+ {n:'IT manager',v:'#0f766e',suit:1,vn:'A smart jacket',w:0,rep:300,day:1,need:[g=>(g.itDays||0)>=10,'Ten days in IT']}];
 const PROMO=['',
  'A blue vest and a permanent contract. For the first time, the vest actually fits.',
  'Purple vest. Wim signed off on it himself: "Three shifts and no complaints. That never happens." Now they call you when a belt jams or a parcel goes missing.',
@@ -497,7 +500,7 @@ const RIVAL_SEE={
  ruxa:'Ilinca watches you sit down with Leyla. "Careful. She smiles at you, then she tells the manager." She does not save you a seat tomorrow.'};
 function fresh(){return{stage:'avatar',introDone:false,day:1,money:0,rank:0,rep:0,fr:{marko:0,ruxa:0,shila:0,vira:0,denis:0,ayse:0,kofi:0,ines:0,joost:0,mei:0},bills:[],rent:450,supportOpen:false,supShifts:0,fatigue:0,fp:{},met:[],items:[],shifts:0,best:0,me:{name:'',skin:SKINS[1],hair:HAIRS[0],style:0}}}
 function save(){try{localStorage.setItem('ns3',JSON.stringify(G))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('ns3'));if(s&&s.fr){const g=Object.assign(fresh(),s);g.fr=Object.assign(fresh().fr,s.fr);if(!s.fp){g.fp={};for(const k in g.fr)g.fp[k]=FRT[g.fr[k]]}if(s.fatigue==null)g.fatigue=s.tired?40:0;if(g.stage!=='avatar'&&g.stage!=='over'){g.stage='play';if(s.day>1||s.shifts)g.introDone=true}return g}}catch(e){}return fresh()}
+function load(){try{const s=JSON.parse(localStorage.getItem('ns3'));if(s&&s.fr){const g=Object.assign(fresh(),s);g.fr=Object.assign(fresh().fr,s.fr);if(!s.fp){g.fp={};for(const k in g.fr)g.fp[k]=FRT[g.fr[k]]}if(s.fatigue==null)g.fatigue=s.tired?40:0;if(!s.path&&s.rank>=3){if(s.rank>=5)g.rank=4;g.path='floor'}if(g.stage!=='avatar'&&g.stage!=='over'){g.stage='play';if(s.day>1||s.shifts)g.introDone=true}return g}}catch(e){}return fresh()}
 const rentIn=()=>{const r=(7-G.day%7)%7;return r===0?'tonight':r===1?'tomorrow':'in '+r+' days'};
 const myName=()=>G.me.name.trim()||'You';
 
@@ -534,7 +537,7 @@ function spr(c,x,y,L,col,kind,fr,face){
   else{P(H,3,1,6,2);P(H,5,-1,2,2)}
 }
 function portrait(cv,L,col,kind){cv.width=12;cv.height=24;const c=cv.getContext('2d');c.clearRect(0,0,12,24);spr(c,6,23,L,col,kind,0,0)}
-const curVest=()=>W.noVest?'#596273':RANKS[G.rank].v, curKind=()=>W.noVest?2:RANKS[G.rank].suit?1:0;
+const curVest=()=>W.noVest?'#596273':RANKS[G.rank].v, curKind=()=>W.noVest?2:RANKS[G.rank].kind??(RANKS[G.rank].suit?1:0);
 const ME=()=>({name:myName(),look:G.me,v:curVest(),kind:curKind()});
 
 /* ================= maps ================= */
@@ -572,10 +575,10 @@ const MAPS={
    c.fillStyle='#b8c4d6';c.fillRect(152,104,8,3);c.fillStyle='#8a96a8';c.fillRect(152,106,8,1);drawArya(c,T)},
   inters(){return[
    {id:'cat',x:W.cat?W.cat.x:0,y:W.cat?W.cat.y:0,r:16,label:'Pet Arya',go:petArya},
-   {id:'door',x:102,y:106,r:16,label:W.phase==='afternoon'?'Extra shift at Support':'Go to the night shift',go:W.phase==='afternoon'?goSupport:goToWork},
+   {id:'door',x:102,y:106,r:16,label:W.phase==='itEve'?'Go for a walk':W.phase==='afternoon'?'Extra shift at Support':'Go to the night shift',go:W.phase==='itEve'?()=>say(null,rnd(['You walk around the block in the evening light. People are walking dogs, eating outside. You used to be asleep for all of this.','You walk past the bus stop where you waited for the night bus every evening. Someone in a light-blue vest is standing there now. You nod at them.'])):W.phase==='afternoon'?goSupport:goToWork},
    {id:'laptop',x:103,y:55,r:15,label:'Use the laptop',go:()=>openPanel('career')},
    {id:'fridge',x:169,y:55,r:15,label:'Open the fridge',go:()=>say(null,G.money<60?'Half a lemon. Still. You save the last of the cat food for Arya.':G.money<400?'Bread, cheese, the cheap yoghurt. Progress.':'An actual full fridge. You take a photo of it.')},
-   {id:'bed',x:33,y:72,r:20,label:W.phase==='afternoon'?'Rest until the evening':W.phase==='home'?'Call in sick tonight':'Lie down',go:W.phase==='afternoon'?rest:W.phase==='home'?callSick:()=>say(null,'Not now.')},
+   {id:'bed',x:33,y:72,r:20,label:W.phase==='itEve'?'Sleep':W.phase==='afternoon'?'Rest until the evening':W.phase==='home'?'Call in sick tonight':'Lie down',go:W.phase==='itEve'?itSleep:W.phase==='afternoon'?rest:W.phase==='home'?callSick:()=>say(null,'Not now.')},
    {id:'win',x:53,y:43,r:14,label:'Look outside',go:()=>say(null,rnd(['Rain on the window. The trams are still running.','Somewhere out there, a truck full of parcels is driving towards belt 3.']))}]}},
  street:{w:260,h:120,spawn:[16,92],
   solid:[{x:0,y:0,w:260,h:78},{x:0,y:104,w:260,h:16}],
@@ -741,6 +744,7 @@ const HOWTO=`<h3>How to play</h3>
  <p><b>Your days:</b> afternoons at home (rest, an extra shift at Support, your laptop), nights at the sorting centre. Clock in, work your post, sit with someone on the break, clock out.</p>
  <p><b>The posts:</b> Belt (sticker number = cage number), Scanner (postcode → driver sticker) and Cage runner (full cages to the right driver door). Number keys or the buttons on screen.</p>
  <p><b>Watch:</b> money, rent day, bills and your body. Fatigue builds up while you work (cages most, the belt least) and faster when you are under pressure. Pressure builds with every mistake, a break only eases it, and some of it follows you into the next night. Sleep, rest and pet Arya.</p>
+ <p><b>Two ways up:</b> stay on the floor and become team leader, then manager. Or make friends at Support: someone there may know about a job in IT, where your degree finally counts. Either way, the game ends when you become a manager, and the story tells you the rest.</p>
  <p><b>People:</b> everyone is there from the first night. Talk to them to learn their names. Sit with them on breaks to hear their stories. Not everyone gets along.</p>`;
 const ABOUT=`<h3>About</h3><p>Night Shift is a small story about night work, the people who do it, and the lives they carry with them.</p>
  <p style="border:2px dashed #3a4252;padding:10px 14px;color:#cfd8e6">This is a work of fiction. It is not based on true events. Names, characters, companies and incidents are products of the author's imagination. Any resemblance to actual persons, living or dead, or to actual companies or events is purely coincidental.</p>`;
@@ -750,7 +754,7 @@ function titleScreen(sub){
    `<div class="menu">${has?'<button class="btn" id="tCont">Continue · day '+G.day+'</button>':''}<button class="btn ${has?'alt':''}" id="tNew">${has?'New game':'Start game'}</button><button class="btn alt" id="mHow">How to play</button><button class="btn alt" id="mAbout">About</button></div>`;
   app.innerHTML=`<article class="card box mainmenu"><div class="when">A pixel story about night shifts</div>
    <h2 class="logo">Night <span>Shift</span></h2>
-   <div class="vests">${RANKS.map(r=>`<canvas class="spr" data-t="${r.v}" data-k="${r.suit?1:0}"></canvas>`).join('')}</div>${box}
+   <div class="vests">${RANKS.map(r=>`<canvas class="spr" data-t="${r.v}" data-k="${r.kind??(r.suit?1:0)}"></canvas>`).join('')}</div>${box}
    <p class="fine">A work of fiction. Any resemblance to real people, companies or events is coincidental.</p></article>`;
   const L={skin:'#e0b48e',hair:'#3a2418',style:0};
   app.querySelectorAll('canvas[data-t]').forEach(c=>portrait(c,L,c.dataset.t,+c.dataset.k));
@@ -968,6 +972,7 @@ const SORE={
  belt:['You wake up and your right wrist clicks when you turn it. Eight hours of grabbing boxes off the belt.','Your fingers are stiff this morning, curled like they are still holding a parcel. You open and close your hand until it listens.','Your forearms ache in a way the gym never managed. The belt is a gym that pays.'],
  scan:['Your right shoulder hurts from holding the scanner gun up all night. You rub it while the kettle boils.','You close your eyes and still see postcodes. 1062. 1094. 1013. Your neck is stiff from looking down at labels.','Your trigger finger is numb at the tip. The scanner beeped about two thousand times last night.'],
  cages:['You try to get out of bed and your lower back says "absolutely not". Heavy cages, all night.','Your legs feel like someone filled them with sand. You walked kilometres pulling cages last night.','There is a new bruise on your shin, shaped exactly like the corner of a cage. You do not remember getting it.'],
+ it:['Your eyes are dry from eight hours of screens. It is a strange luxury, being tired in your eyes instead of your back.','Your back does not hurt this morning. You lie still for a minute, just to enjoy that.'],
  support:['There is a paper cut on your thumb from the Support desk, and somehow it hurts more than everything else together.']};
 function soreMorning(){const L=G.sore||[];if(!L.length)return null;
   if((G.fatigue||0)<20&&Math.random()<.35)return null;
@@ -1039,7 +1044,7 @@ async function lifeDay(){
   L.last=G.day;save();
   const h=HANG[p.id],c=await say(phoneOf(p),h[0],['Go out (about €15)','Just chat','Not today']);
   if(c===0){G.money-=15;tire(6);G.calmDay=G.day;fr(G,p.id,2);L.decl=0;L.outs=(L.outs||0)+1;save();status();
-    await say(null,L.outs===1?h[1]:rnd([`You end up walking for hours with ${p.name}, talking about everything except parcels. Then, of course, about parcels.`,`${p.name} tells you about home. You tell ${p.name} about yours. For an afternoon, neither of you is a vest with a number.`,`You laugh so hard with ${p.name} that a stranger smiles at you on the tram. You forgot that feeling.`,`Cheap food, a long table, ${p.name} stealing your fries. You did not know how much you needed an afternoon like this.`]));await say(null,'You will be a bit more tired tonight. You do not care. Tonight, pressure will build a little slower.')}
+    await say(null,L.outs===1?h[1]:rnd([`You end up walking for hours with ${p.name}, talking about everything except parcels. Then, of course, about parcels.`,`${p.name} tells you about home. You tell ${p.name} about yours. For an afternoon, neither of you is a vest with a number.`,`You laugh so hard with ${p.name} that a stranger smiles at you on the tram. You forgot that feeling.`,`Cheap food, a long table, ${p.name} stealing your fries. You did not know how much you needed an afternoon like this.`]));await say(null,''+(G.path==='it'?'You will be a bit tired at your desk tomorrow. Worth it.':'You will be a bit more tired tonight. You do not care. Tonight, pressure will build a little slower.'))}
   else if(c===1){fr(G,p.id,1);L.decl=0;save();await say(null,CHAT[p.id])}
   else{L.decl++;if(L.decl>=3){fr(G,p.id,-1);L.decl=0;save();await say(null,`"Ok." Just that. ${p.name} has asked you three times now and you said no three times. Friendships need time too.`)}
     else await say(null,`"Ok, next time!" You put the phone face down and stare at the ceiling.`)}
@@ -1068,6 +1073,56 @@ async function crushStep(p){
     await say(null,`You write back "always". Then you add a stupid emoji so it does not feel too serious. ${q.name} sends three back.`);
     note(`You think about ${q.name} this morning. Being somebody\'s safe person is a strange kind of responsibility. You are glad you were honest. Mostly.`);return true}
   return false}
+/* ================= the IT path ================= */
+const SEM={name:'Sem',look:{skin:'#c8956d',hair:'#2a1a10',style:0},v:'#0f766e',kind:2};
+const IT_TICKETS=[
+ {q:'Ticket #4471: "Scanner guns on belt 3 disconnect every night around 03:00." Half of IT thinks it is the guns.',a:[['Check the Wi-Fi above the cages',8,'You remember: when the cages fill up, the metal blocks the signal. You move one access point two metres. The guns stop dropping. Nobody in IT has ever stood next to a full cage. You have.'],['Reinstall the driver on every gun',2,'Four hours of reinstalling. It helps for two nights.'],['Tell them to restart the guns',-2,'The night shift has been restarting the guns for a year. You of all people should know that.']]},
+ {q:'A manager calls, furious: "Reset my password NOW, I have a meeting in five minutes!"',a:[['Verify who he is first',5,'He grumbles through the security questions. Later that week, a fake "manager" calls with the same story. You recognise the trick.'],['Just reset it, he sounds important',-4,'Your team lead, Sem, sighs. "That is exactly how people get hacked." He is right.']]},
+ {q:'The label printer at the scanner desk prints blank stickers. The night shift is writing driver numbers by hand.',a:[['Check the thermal roll',6,'The roll was in upside down. Thirty seconds. Somewhere on belt 3, Nadia stops swearing.'],['Order a new printer',0,'It arrives in three weeks. The roll was just upside down.']]},
+ {q:'Pippa forwards you an email: "FHL payroll update: confirm your bank details here." She already clicked it.',a:[['Block the link and reset her account',7,'You call Pippa. She is mortified. You tell her it happens to everyone, and you mean it. Then you warn the whole site.'],['Tell her to be more careful',-1,'She will be. Forty other people will not.']]},
+ {q:'Ilinca from belt 3 asks if there is any way to show the driver numbers on a big screen, so nobody has to squint at the sheet.',a:[['Build a simple screen for them',9,'A weekend of work, one old TV and a cheap computer. The next night, belt 3 cheers when it turns on. The errors drop by a third.'],['Put it on the wish list',1,'The wish list is long. It is mostly wishes.']]},
+ {q:'An alarm at 14:00: the server room is getting hot.',a:[['Call facilities and check the backups',6,'The air conditioning had died. The backups are safe. You buy the facilities guy a coffee.'],['Open the door and put a fan in',-2,'It works, sort of, until someone trips over the cable.']]},
+ {q:'Head office wants a new parcel-tracking app for the warehouse. The designers have never been to one.',a:[['Invite them to a night shift',8,'They come at 23:00, yawning. By 02:00 they have filled a notebook. The app they build is actually usable.'],['Send them your notes',2,'They nod at your notes. The app has tiny buttons nobody can press with gloves on.']]}];
+const nextIdx=()=>G.rank<2?G.rank+1:G.rank===2?(G.path==='it'||G.itStart?null:3):G.rank===3?4:G.rank===5?6:null;
+async function itOffer(){
+  if(G.rank!==2||G.path||G.itStart||!(G.fr.joost>=3||G.fr.mei>=3)||(G.supShifts||0)<5||G.rep<130||(G.itAsk&&G.day-G.itAsk<7))return false;
+  G.itAsk=G.day;save();
+  const w=G.fr.joost>=3?PEOPLE.find(p=>p.id==='joost'):PEOPLE.find(p=>p.id==='mei');
+  await say(phoneOf(w),w.id==='joost'?'"Colleague. Head office IT is looking for someone. The scanners on belt 3 crash every night, and not one of them has ever stood next to a belt. You studied IT, did you not? I may have mentioned your name. Regards, Wim."':'"Hey. IT is hiring at head office. They need someone who knows the floor. I told them about you and the parcel from Utrecht. You have an IT degree, right? Apply. Today."');
+  const c=await say(null,'You look at the message for a long time. Your diploma is in a folder under the bed. You have not opened that folder since you arrived.',['Apply','Not now']);
+  if(c!==0){await say(null,'Not now. Maybe they will ask again.');return true}
+  await say(null,'Two days later, an interview in a glass building across town. They ask why someone with a degree is sorting parcels at night. You tell them the truth: rent, a new country, and nobody calling you back.');
+  await say(null,'Then they ask about the scanners. You talk for twenty minutes about Wi-Fi, metal cages and 03:00. They stop taking notes and just listen.');
+  const d=await say({name:'Head office (email)',look:SEM.look,v:SEM.v,kind:2},'"We would like to offer you the position of IT support. Day shifts, Monday to Friday. You can start tomorrow."',['Take the IT job','Stay on the floor']);
+  if(d!==0){G.path='floor';save();await say(null,'You write a polite no. Belt 3 is your place, for now. Ms Brandt hears about it somehow. She does not say anything, but the next morning there is a coffee on your spot.');return true}
+  G.itStart=G.day+1;save();
+  await say(null,'You say yes. Then you sit on the bed and laugh, and then you cry a little, and Arya looks at you like you have lost your mind.');
+  await say(null,'Tonight is your last night shift. You do not tell anyone yet. You just want to stand at belt 3 one more time.');
+  return true}
+async function itDay(){
+  W.cut=true;
+  if(G.rank===2&&G.itStart&&G.day>=G.itStart){G.rank=5;G.path='it';G.itStart=0;save();status();
+    await say(null,'Your first day in IT. No vest. Your own clothes, a lanyard with your photo on it, and a desk with a window. A window!');
+    await say(SEM,'"I\'m Sem, I run the team. Your first job: make the scanners on belt 3 stop crashing. Nobody here has any idea why they crash."');
+    await say(null,'You smile. You know exactly why.')}
+  else await say(null,rnd(['08:12. The tram is full of people going to work in daylight. You are one of them now.','08:15. Coffee from a machine that actually works. You still check the time like it is a break.','08:20. You badge in. Your old night-shift body still wakes up at 03:00 sometimes, ready to sort.']));
+  const pr=canPromote();
+  if(pr&&pr.ok){const c=await say(SEM,'"I\'m moving to head office in Frankfurt. They asked me who should run IT here. I said you. Want it?"',['Yes','Not yet']);
+    if(c===0){G.rank=6;save();status();return ending('it')}}
+  const pool=IT_TICKETS.slice();let rep=0;
+  for(let i=0;i<2;i++){const t=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+    const c=await say(null,t.q,t.a.map(x=>x[0]));const r=t.a[c];rep+=r[1];await say(null,r[2])}
+  if(Math.random()<.35){const F=PEOPLE.filter(p=>G.met.includes(p.id)&&!p.dept&&G.fr[p.id]>=2);
+    if(F.length){const f=rnd(F);fr(G,f.id,1);await say(null,`At lunch you walk over to hall 3 for the shift change. ${f.name} sees you and shouts across the floor: "Look who it is! Too good for the belt now?" Then hugs you anyway.`)}}
+  const r=RANKS[G.rank],daily=FOOD+(G.items.includes('bike')?0:BUS),rentNow=G.day%7===0,day=G.day;
+  G.money+=r.w-daily-(rentNow?rent()+UTIL:0);G.rep=Math.max(0,G.rep+rep);tire(12);G.itDays=(G.itDays||0)+1;G.sore=['it'];G.day++;save();status();
+  const rows=[['Day\'s pay','+'+eur(r.w),1],['Food and travel','−'+eur(daily),-1],rentNow&&['Rent','−'+eur(rent()),-1],rentNow&&['Energy and phone','−'+eur(UTIL),-1],['Reputation',(rep>=0?'+':'')+rep,rep<0?-1:0],['Days in IT',G.itDays,0]].filter(Boolean);
+  await say({name:'Payslip · day '+day,look:G.me,v:curVest(),kind:curKind()},rep>=10?'Sem gives you a thumbs up on the way out. From Sem, that is a parade.':'A normal day. You had forgotten those existed.',null,
+    `<div class="slip">${rows.map(x=>`<div><span>${x[0]}</span><b class="${x[2]>0?'pos':x[2]<0?'minus':''}">${x[1]}</b></div>`).join('')}</div>`);
+  await say(null,rnd(['17:40. You get home before dark. A whole evening, just for you.','18:00. Home. You cook something that takes longer than ten minutes, just because you can.','17:50. Arya is waiting at the door. She seems confused that you are home while it is still light.']));
+  W.cut=false;W.phase='itEve';goal('Evening. Your laptop, Arya, then bed. Tomorrow, 08:15.');
+}
+async function itSleep(){if(W.cut)return;W.cut=true;await fade(true);dayStart()}
 async function dayStart(){
   W.cut=true;W.noVest=false;loadMap('room');W.me.x=70;W.me.y=86;W.phase='';goal('');status();
   await fade(false);
@@ -1080,7 +1135,10 @@ async function dayStart(){
   for(const id of (G.reflect||[])){const q=PEOPLE.find(x=>x.id===id);await say(null,`You wake up still thinking about ${q.name}.`);await say(null,LESSONS[id]);await say(null,G.money<RENT?'Your own problems are still there. They just feel a size smaller this morning.':'You look around your small room for a while. It is enough. It is more than enough.')}
   if((G.reflect||[]).length){G.reflect=[];save()}
   await morning();
+  if(G.rank===4||G.rank===6)return ending(G.rank===6?'it':'floor');
   await lifeDay();
+  if(G.path==='it'||(G.itStart&&G.day>=G.itStart))return itDay();
+  await itOffer();
   if(G.day===1)await say(null,'Your first shift is tonight. The vest is hanging on the chair. It still looks too big.');
   if(G.supportOpen){await say(null,'13:00. The afternoon is yours.');
     W.cut=false;W.phase='afternoon';goal('Afternoon. Take an extra shift at Support (the door), or rest in bed until the night shift.')}
@@ -1093,7 +1151,7 @@ async function weekReview(){
   const best=PEOPLE.filter(p=>G.met.includes(p.id)).sort((a,b)=>G.fr[b.id]-G.fr[a.id])[0];
   await say(null,d<0?'Less money than last week. It happens. The week happened anyway, and you are still here.':G.fatigue>=70?'More money than last week, and you can feel every euro of it in your back. Money you earn while wrecked has a cost too.':best&&G.fr[best.id]>=3?`You think about ${best.name}, and how you did not know their name a few weeks ago. Strange, who becomes part of your life.`:'Arya steps over your feet on her way to the window. You have a room, a job and a cat. Some weeks, that is the whole list, and it is a good list.');
   const ps=paceStep(),g=Math.round((1-gear())*100);
-  if(ps>0&&ps<=7)await say(null,`One more thing. A letter from head office: "To meet growing demand, line speed increases from tonight." The belt now runs ${Math.round((pace()-1)*100)}% faster than in your first week.${g?` Your gear takes ${g}% of the edge off.`:' The shop has things that help: thermos, insoles, a ring scanner.'}`);
+  if(G.path!=='it'&&ps>0&&ps<=7)await say(null,`One more thing. A letter from head office: "To meet growing demand, line speed increases from tonight." The belt now runs ${Math.round((pace()-1)*100)}% faster than in your first week.${g?` Your gear takes ${g}% of the edge off.`:' The shop has things that help: thermos, insoles, a ring scanner.'}`);
   G.wk={money:G.money,shifts:G.shifts,met:G.met.length,day:G.day};save();
 }
 async function rest(){if(W.cut)return;W.cut=true;await fade(true);loadMap('room');W.me.x=36;W.me.y=74;await fade(false);tire(-15-(G.items.includes('lamp')?5:0));save();status();await say(null,`You sleep until the evening. It helps. Fatigue ${G.fatigue}%.`);await evening()}
@@ -1237,7 +1295,7 @@ async function coffee(){
   if(Math.random()<.35)return say(null,'The machine eats your euro. Ruben swears it only does that to new people.');
   W.coffee=true;return say(null,'Coffee. Lukewarm, but coffee. You will stress less in the next round.');
 }
-function canPromote(){const r=RANKS[G.rank+1];if(!r)return null;
+function canPromote(){const ni=nextIdx(),r=ni==null?null:RANKS[ni];if(!r)return null;
   const req=r.rep?[[G.rep>=r.rep,`Reputation ${G.rep} / ${r.rep}`]]:[];
   if(r.need)req.push([r.need[0](G),r.need[1]]);
   if(r.cost)req.push([G.money>=r.cost,`Training course ${eur(r.cost)}`]);
@@ -1248,11 +1306,12 @@ async function bossTalk(a){
   if(!pr)return say(a,'"Don\'t sit in my chair. Not yet."');
   if(!pr.ok){await say(a,G.rank===0&&G.shifts<2?'"My door is always open. Almost always. Back to work."':'"You\'re doing fine. Not ready yet."');
     return say(null,'What you still need: '+pr.req.filter(x=>!x[0]).map(x=>x[1]).join('; ')+'.')}
-  const last=G.rank+1===RANKS.length-1;
-  const c=await say(a,last?'"The board wants to meet you. They are talking about the top job."':`"I\'ve heard good things about you. How do you feel about a ${pr.r.vn.toLowerCase()}?"${pr.r.cost?` The training course is ${eur(pr.r.cost)}.`:''}`,['I\'m ready','Not yet']);
+  if(G.path==='it')return say(a,'"You are IT now. Go fix my printer."');
+  const last=nextIdx()===4;
+  const c=await say(a,last?'"Hall 3 needs a new manager. Someone who knows every corner of it. I want it to be you."'+(pr.r.cost?` The management course is ${eur(pr.r.cost)}.`:''):`"I\'ve heard good things about you. How do you feel about a ${pr.r.vn.toLowerCase()}?"${pr.r.cost?` The training course is ${eur(pr.r.cost)}.`:''}`,['I\'m ready','Not yet']);
   if(c!==0)return say(a,'"The offer stands."');
-  if(pr.r.cost)G.money-=pr.r.cost;G.rank++;if(PROMO_NOTE[G.rank])note(PROMO_NOTE[G.rank]);save();status();
-  if(G.rank===RANKS.length-1)return ending();
+  if(pr.r.cost)G.money-=pr.r.cost;G.rank=nextIdx();if(G.rank>=3)G.path='floor';if(PROMO_NOTE[G.rank])note(PROMO_NOTE[G.rank]);save();status();
+  if(G.rank===4)return ending('floor');
   beep(660,.1,'square');setTimeout(()=>beep(990,.15,'square'),120);
   await say(null,PROMO[G.rank]);
   toast('Promotion',`${RANKS[G.rank].n}: ${eur(RANKS[G.rank].w)} a shift`);
@@ -1576,21 +1635,41 @@ async function petArya(){const k=W.cat;k.pet=3;k.sleep=false;k.face=W.me.x<k.x?-
   if(G.calmDay!==G.day&&(W.phase==='home'||W.phase==='afternoon')){G.calmDay=G.day;tire(G.items.includes('tower')?-10:-5);save();status();await say(null,'You feel calmer. Tonight, pressure will build a little slower.')}}
 
 /* ================= endings ================= */
-async function ending(){
+async function ending(path){
+  path=path||G.path||'floor';
   W.cut=true;await fade(true);W.night=W.night||{kind:'normal',L:LEADERS[2],mood:'normal'};loadMap('hall');
   W.me.x=233;W.me.y=172;const ring=[[200,160],[266,160],[208,190],[258,190],[182,176],[284,176],[196,142],[270,142],[233,200],[160,162],[306,162]];
   W.actors.forEach((a,i)=>{const p=ring[i%ring.length];a.x=p[0];a.y=p[1];a.path=[];a.face=a.x<233?1:-1});
-  W.phase='end';goal('');await fade(false);
-  await say(null,'The board votes unanimously. You are the new CEO of FHL.');
-  await say(null,'On your first night as CEO you do not stay on the twentieth floor. At 22:00 you clock in at hall 3, in a black suit.');
-  const lines={marko:'"Took you long enough." He hands you half a cheese sandwich.',shila:'"Fastest promotion in the history of the building. Second only to my record."',vira:'"I painted you a portrait. Nadia helped with the frame. Don\'t ask."',ruxa:'"The bakery supplies the canteen now. You are paying full price."',denis:'"I wrote a song about you. It is mostly about the belt."',ayse:'"I came over from the hospital. Don\'t make it weird."',kofi:'"The choir is singing at your welcome party. You cannot say no to the choir."',ines:'"I designed the new canteen. You approved the budget without reading it. Thank you."'};
-  for(const id in lines){const a=findA(id);if(a)await say(a,lines[id])}
-  const j=findA('lead');if(j)await say(j,`"Boss." ${j.name} almost smiles.`);
-  const Lr=G.learned||[];if(Lr.length){await say(null,'Standing there, you think about everything this building taught you.');for(const id of Lr)await say(null,LESSONS[id])}
-  await say(null,'You came here for rent money. You are leaving with something else: you know now how much one ordinary life can hold. Yours included.');
-  await say(null,'At home, Arya is asleep on your pillow. She does not care what your job title is. She never did.');
-  await say(null,`${G.day-1} days. ${G.shifts} shifts. From half a lemon to the boardroom.`);
-  G.stage='over';G.overTitle='The end';G.overText=`${myName()}, from light-blue vest to CEO in ${G.day-1} days.`;save();
+  W.phase='end';goal('');status();await fade(false);
+  if(path==='it'){await say(SEM,'"The scanners have not crashed in two months. The night shift sent us a cake. Nobody has ever sent IT a cake." He hands you a new badge: IT manager.');
+    await say(null,'That night you go back to hall 3, at 22:00, like the old days. Someone has told everyone.')}
+  else{await say(BOSS,'Ms Brandt hands you the red vest. "Hall 3 is yours. Don\'t make me regret it." She almost smiles.');
+    await say(null,'At 22:00 you walk onto the floor in red. Belt 3 stops for one minute. That has never happened before.')}
+  const lines={marko:'"Took you long enough." He hands you half a cheese sandwich.',shila:'"Not bad. Still slower than me."',vira:'"I painted you a picture. Nadia helped with the frame. Don\'t ask."',ruxa:'"You still owe me for the cozonac."',denis:'"I wrote a song about you. It is mostly about the belt."',ayse:'"Remember to sleep. Nurse\'s orders."',kofi:'He does not say anything. He just starts singing, and the whole hall joins in.',ines:'"Now build something good here."',joost:'"Colleague. Well done. Regards, Wim." He says it out loud, like a letter.',mei:'"I always find what people lose. I am glad nobody lost you."'};
+  for(const id in lines){const a=findA(id);if(a&&G.met.includes(id))await say(a,lines[id])}
+  const bf=(G.life||{}).bff;if(bf){const q=PEOPLE.find(x=>x.id===bf);await say(null,`${q.name} is the last one to leave. "Don't forget us," ${q.name} says. As if you could.`)}
+  await fade(true);
+  const ep=document.createElement('div');ep.className='epi';ep.innerHTML='<h2 id="epiH"></h2><canvas id="epiC" class="spr"></canvas>';$('stage').appendChild(ep);
+  portrait($('epiC'),G.me,RANKS[path==='it'?6:4].v,path==='it'?1:0);
+  await fade(false);
+  const story=path==='it'?[
+   'ONE YEAR LATER. Your scanner fix runs in forty sorting centres. Every night, thousands of people do not have to restart a frozen gun at 03:00. They will never know your name. That is fine.',
+   'THREE YEARS LATER. Head of IT for the Benelux. You still read the night-shift tickets first, before your coffee.',
+   'SIX YEARS LATER. Chief Technology Officer. In meetings full of people who have never seen a belt, you are the one who keeps saying: "Let\'s ask the night shift."',
+   'NINE YEARS LATER. The board votes. You are the CEO of FHL. The first CEO who knows how to fix belt 3 at three in the morning.']:[
+   'ONE YEAR LATER. Hall 3 has the lowest error rate in the country. You did it the only way you know: you asked the people on the belt what was broken, and you listened.',
+   'THREE YEARS LATER. Site director. Once a week you still walk the floor at 03:00, with a coffee for whoever is on the cages.',
+   'SIX YEARS LATER. Head office calls. They want someone who knows what a night shift does to a body to make the decisions about night shifts.',
+   'EIGHT YEARS LATER. The board votes. You are the CEO of FHL. On your first day, the security guard asks if you are lost. You laugh. You were, once.'];
+  for(const t of story){const i=t.indexOf('. ');$('epiH').textContent=t.slice(0,i);await say(null,t.slice(i+2))}
+  $('epiH').textContent='';$('epiC').style.opacity=.35;
+  await say(null,'Your first decision as CEO: real chairs in every canteen, warm break rooms, and a rule that nobody sorts the last hour of a shift alone. It costs millions. You sign it anyway.');
+  const Lr=G.learned||[];if(Lr.length){await say(null,'Some nights you think about everything that building taught you.');for(const id of Lr)await say(null,LESSONS[id])}
+  await say(null,'You came for rent money. You left with something else: you know now how much one ordinary life can hold. Yours included.');
+  await say(null,'At home, an old, very fluffy Arya is asleep on your pillow. She does not care what your job title is. She never did.');
+  await fade(true);ep.remove();
+  G.stage='over';G.overTitle='The end';G.overText=`${myName()}, from light-blue vest to CEO${path==='it'?', through IT':''}. ${G.day-1} days in the game, a lifetime in the story.`;save();
+  await fade(false);
   showOver(G.overTitle,G.overText);
 }
 async function eviction(){
@@ -1613,10 +1692,11 @@ function renderPanel(tab){
   const pr=canPromote(),r=RANKS[G.rank],daily=FOOD+(G.items.includes('bike')?0:BUS);
   let body='';
   if(tab==='career'){
-    body=`<h3>${esc(myName())} · ${r.n}</h3><p>${r.vn}. Pay ${eur(r.w)} a shift plus bonus. Food and travel ${eur(daily)} a day. Rent ${eur(rent())} ${rentIn()}. Extra Support shifts done: ${G.supShifts||0}.</p>
+    body=`<h3>${esc(myName())} · ${r.n}</h3><p>${r.vn}. Pay ${eur(r.w)} ${r.day?'a day':'a shift plus bonus'}. Food and travel ${eur(daily)} a day. Rent ${eur(rent())} ${rentIn()}. Extra Support shifts done: ${G.supShifts||0}.</p>
     ${G.bills.length?`<h3>Bills</h3><div class="grid" style="margin-bottom:16px">${G.bills.map(b=>`<div class="it"><b>${b.name}</b><span style="color:${b.late?'var(--bad)':'var(--mut)'}">${eur(b.amt)} · ${b.late?'overdue':'pay by day '+b.due}</span><button class="btn" data-pay="${b.id}" ${G.money<b.amt?'disabled':''}>Pay ${eur(b.amt)}</button></div>`).join('')}</div>`:''}
-    ${pr?`<p style="color:var(--acc)">Next: ${pr.r.n}</p><ul class="req">${pr.req.map(x=>`<li class="${x[0]?'y':'n'}">${x[0]?'[x]':'[ ]'} ${x[1]}</li>`).join('')}</ul><p>When you are ready, talk to Ms Brandt in the office during a shift.</p>`:''}
-    <ol class="lad">${RANKS.map((x,i)=>`<li class="${i<G.rank?'done':i===G.rank?'now':''}"><canvas class="spr" data-r="${i}"></canvas><div><b>${x.n}</b><span>${x.vn}${x.w?' · '+eur(x.w)+' a shift':''}</span></div></li>`).reverse().join('')}</ol>
+    ${pr?`<p style="color:var(--acc)">Next: ${pr.r.n}</p><ul class="req">${pr.req.map(x=>`<li class="${x[0]?'y':'n'}">${x[0]?'[x]':'[ ]'} ${x[1]}</li>`).join('')}</ul><p>${G.path==='it'?'When you are ready, Sem will tell you.':'When you are ready, talk to Ms Brandt in the office during a shift.'}</p>`:''}
+    ${G.rank===2&&!G.path&&!G.itStart?'<p style="color:var(--mut)">There may be another way up. People at Support know people at head office.</p>':''}${G.itStart?'<p style="color:var(--ok)">You start in IT tomorrow.</p>':''}
+    <ol class="lad">${(G.path==='it'?[0,1,2,5,6]:[0,1,2,3,4]).map(i=>{const x=RANKS[i],pos=[0,1,2,G.path==='it'?5:3,G.path==='it'?6:4].indexOf(G.rank),k=[0,1,2,G.path==='it'?5:3,G.path==='it'?6:4].indexOf(i);return`<li class="${k<pos?'done':k===pos?'now':''}"><canvas class="spr" data-r="${i}"></canvas><div><b>${x.n}</b><span>${x.vn}${x.w?' · '+eur(x.w)+(x.day?' a day':' a shift'):''}</span></div></li>`}).reverse().join('')}</ol>
     <div class="pfoot"><span>Shifts: ${G.shifts} · Best shift: ${G.best} correct parcels</span><button id="reset">New game</button></div>`;
   }else if(tab==='journal'){
     const heard=PEOPLE.reduce((a,p)=>a+[1,3,5].filter(t=>G.met.includes(p.id)&&G.fr[p.id]>=t).length,0),L=G.learned||[];
@@ -1636,7 +1716,7 @@ function renderPanel(tab){
   el.innerHTML=`<div class="ptop"><div class="tabs">${[['career','Career'],['people','Coworkers'],['journal','Journal'],['shop','Shop']].map(([k,l])=>`<button class="btn" data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div><button class="btn alt" id="pclose">Close</button></div><div class="pbody">${body}</div>`;
   el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>renderPanel(b.dataset.tab));
   $('pclose').onclick=closePanel;
-  el.querySelectorAll('canvas[data-r]').forEach(cv=>{const x=RANKS[+cv.dataset.r];portrait(cv,G.me,x.v,x.suit?1:0)});
+  el.querySelectorAll('canvas[data-r]').forEach(cv=>{const x=RANKS[+cv.dataset.r];portrait(cv,G.me,x.v,x.kind??(x.suit?1:0))});
   el.querySelectorAll('canvas[data-l]').forEach(cv=>{const l=LEADERS[+cv.dataset.l];portrait(cv,l.look,'#f5c518',0)});
   el.querySelectorAll('canvas[data-p]').forEach(cv=>{const p=PEOPLE.find(q=>q.id===cv.dataset.p);portrait(cv,p.look,p.v,0)});
   el.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const x=G.bills.find(q=>q.id===b.dataset.pay);if(x&&G.money>=x.amt){G.money-=x.amt;G.bills=G.bills.filter(q=>q!==x);if(x.id==='mum')note('Mum sends a photo of the fixed roof. In the corner of the picture you see your old bedroom window. You stare at it longer than you expected.');toast('Paid',x.name);save();status();renderPanel('career')}});
