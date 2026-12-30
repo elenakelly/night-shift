@@ -67,7 +67,7 @@ body.playing>footer{display:none}
  body.playing .dlg .pic{width:44px;height:72px}body.playing .dlg .pic canvas{width:36px;height:72px}
  body.playing .dtx p{font-size:16px;min-height:0}
  body.playing .act{right:6px;bottom:6px}
- body.playing .toast{font-size:15px;line-height:1.35;left:6px;top:38px}
+ body.playing .toast{font-size:15px;line-height:1.35}
  body.playing>header{display:none}
  body.playing .ghud b{font-size:12px;padding:1px 6px}
  body.playing .sortov{padding:6px;gap:10px}
@@ -129,7 +129,6 @@ body.onmenu>header{display:none}
 .ghud b{background:rgba(10,12,16,.82);border:2px solid #2c3444;padding:2px 8px;font:600 14px/1.3 "DotGothic16",sans-serif;color:#e8e2d4;white-space:nowrap}
 .ghud b.m{color:#ffd27a}.ghud b.t{color:#8fd3ff}.ghud b.neg{color:#ff6a6a;border-color:#6a2a2a}
 .ghud .fat{display:flex;align-items:center;gap:6px}.ghud .fat i{display:block;width:46px;height:8px;background:#222833;border:1px solid #000}.ghud .fat u{display:block;height:100%}
-.stage .toast{top:44px}
 .pbtn{position:absolute;right:8px;top:8px;z-index:5;width:40px;height:40px;padding:0;font-size:16px;min-height:0}
 .pausebox{background:#121722;border:4px solid #8fa3c0;box-shadow:0 0 0 3px #0a0c10,6px 6px 0 #000;padding:18px 20px;max-width:min(520px,92%);max-height:92%;overflow:auto;text-align:center}
 .pausebox .menu .btn{width:min(280px,100%)}
@@ -157,8 +156,8 @@ body.onmenu>header{display:none}
 .stage{position:relative;height:clamp(360px,66vh,640px);overflow:hidden;background:#05070a;border:3px solid #0a0c10;box-shadow:inset 0 0 0 2px var(--line),5px 5px 0 #000;touch-action:none;user-select:none;-webkit-user-select:none}
 #cv{position:absolute;left:0;top:0;display:block}
 #lbl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.toast{position:absolute;left:10px;top:10px;max-width:min(440px,calc(100% - 20px));background:#10141c;border:3px solid #e8e2d4;box-shadow:0 0 0 3px #0a0c10,5px 5px 0 #000;padding:6px 10px;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none;z-index:4}
-.toast.show{opacity:1;transform:none}
+.toast{position:absolute;left:50%;top:50%;text-align:center;max-width:min(440px,calc(100% - 40px));width:max-content;background:#10141c;border:3px solid #e8e2d4;box-shadow:0 0 0 3px #0a0c10,5px 5px 0 #000;padding:8px 14px;opacity:0;transform:translate(-50%,-44%);transition:.25s;pointer-events:none;z-index:7}
+.toast.show{opacity:1;transform:translate(-50%,-50%)}
 .toast b{display:block;font:700 14px "DotGothic16";color:var(--acc)}
 .act{position:absolute;right:10px;bottom:10px;z-index:4}
 [hidden]{display:none!important}
@@ -699,7 +698,7 @@ function loadMap(name,opts={}){
 function walk(a,pts,free=true){return new Promise(res=>{a.path=pts.map(p=>({x:p[0],y:p[1]}));a.free=free;a.onArrive=res;if(!a.path.length){a.onArrive=null;res()}})}
 function fade(on){$('fade').classList.toggle('on',on);return wait(480)}
 function goal(t){$('goal').textContent=t;$('goal').parentElement.style.visibility=t?'visible':'hidden'}
-function toast(n,m){clearTimeout(toastT);$('toastN').textContent=n;$('toastT').textContent=m;$('toast').classList.add('show');toastT=setTimeout(()=>$('toast').classList.remove('show'),6000)}
+function toast(n,m){clearTimeout(toastT);$('toastN').textContent=n;$('toastT').textContent=m;$('toast').classList.add('show');toastT=setTimeout(()=>$('toast').classList.remove('show'),Math.min(6000,2600+m.length*28))}
 const findA=id=>W.actors.find(a=>a.id===id);
 
 /* dialogue: who = actor-like or null (narration); returns choice index */
@@ -965,6 +964,17 @@ function workTire(dt,len,mode){
   while(W.fatAcc>=1){W.fatAcc-=1;tire(1);hud()}
   const f=$('fBar');if(f)f.style.width=(G.fatigue||0)+'%';
 }
+const SORE={
+ belt:['You wake up and your right wrist clicks when you turn it. Eight hours of grabbing boxes off the belt.','Your fingers are stiff this morning, curled like they are still holding a parcel. You open and close your hand until it listens.','Your forearms ache in a way the gym never managed. The belt is a gym that pays.'],
+ scan:['Your right shoulder hurts from holding the scanner gun up all night. You rub it while the kettle boils.','You close your eyes and still see postcodes. 1062. 1094. 1013. Your neck is stiff from looking down at labels.','Your trigger finger is numb at the tip. The scanner beeped about two thousand times last night.'],
+ cages:['You try to get out of bed and your lower back says "absolutely not". Heavy cages, all night.','Your legs feel like someone filled them with sand. You walked kilometres pulling cages last night.','There is a new bruise on your shin, shaped exactly like the corner of a cage. You do not remember getting it.'],
+ support:['There is a paper cut on your thumb from the Support desk, and somehow it hurts more than everything else together.']};
+function soreMorning(){const L=G.sore||[];if(!L.length)return null;
+  if((G.fatigue||0)<20&&Math.random()<.35)return null;
+  const p=rnd(L);let t=rnd(SORE[p]);
+  if((G.fatigue||0)>=60)t+=' Sleep took the edge off, but not much.';
+  else if(L.length>1)t+=' And that was not even the only shift yesterday.';
+  return t}
 function note(t){G.notes=(G.notes||[]).concat(t)}
 const PROMO_NOTE=['',
  'You wake up and the blue vest is hanging on the chair. A week ago you could not afford the bus. Today you have a contract with your name spelled right.',
@@ -993,6 +1003,7 @@ async function dayStart(){
   await fade(false);
   if(G.day>1){tire(-30-(G.items.includes('mattress')?15:0)-(G.items.includes('curtains')?8:0));status()}
   await say(null,`Day ${G.day}.`+(G.day>1?` You slept through the morning. Fatigue ${G.fatigue}%.`:''));
+  const sore=soreMorning();G.sore=[];if(sore)await say(null,sore);
   for(const t of (G.notes||[]))await say(null,t);if((G.notes||[]).length){G.notes=[];save()}
   if(!G.wk)G.wk={money:G.money,shifts:G.shifts,met:G.met.length,day:G.day};
   if(G.day>1&&(G.day-1)%7===0&&G.wk.day<G.day)await weekReview();
@@ -1227,6 +1238,7 @@ function spawn(){
 const activeP=()=>{let a=null;for(const p of R.pk)if(!a||p.x>a.x)a=p;return a};
 function flash(t,ok){clearTimeout(fbT);const f=$('fb');if(!f)return;f.textContent=t;f.className='fb show '+(ok?'ok':'bad');fbT=setTimeout(()=>$('fb')&&($('fb').className='fb'),650)}
 function stressUp(n){
+  if(R&&R.mode==='cages')n*=.55;
   W.fatAcc=(W.fatAcc||0)+.5;
   const L=LD();W.stress+=n*(1-.15*perk('marko'))*(G.items.includes('shoes')?.7:1)*(R.coffee?.8:1)*L.stress*(W.night.mood==='bad'?1.25:1)*fatMul()*(G.items.includes('headphones')?.9:1)*(lateBill('dentist')?1.2:1)*(G.calmDay===G.day?.9:1);
   if(W.stress>=100){W.warn++;W.stress=40;beep(110,.4,'sawtooth',.06);
@@ -1272,7 +1284,7 @@ async function endShift(){
   const daily=FOOD+(G.items.includes('bike')||(lost&&perk('denis')>=2)?0:BUS),rentNow=G.day%7===0;
   G.money+=pay-daily;G.rep=Math.max(0,G.rep+rep);if(!lost)G.shifts++;G.best=Math.max(G.best,W.ok);
   if(rentNow){G.money-=rent()+UTIL;if(G.money>=0)note(!G.rentOk?'Rent paid. All of it, on time. You read the bank message twice. A month ago that number would have been a joke.':rnd(['Rent paid again. Nobody claps for this. You clap for yourself, quietly, so you don\'t wake Arya.','Another week with a roof. You used to think that was normal.']));G.rentOk=G.rentOk||G.money>=0}
-  const fat0=W.fat0??(G.fatigue||0);if(lost)tire(4);G.lastStress=lost?0:Math.round(Math.min(100,W.stress));
+  const fat0=W.fat0??(G.fatigue||0);if(lost)tire(4);else G.sore=(G.sore||[]).concat(W.post||'belt');G.lastStress=lost?0:Math.round(Math.min(100,W.stress));
   const day=G.day;G.day++;save();
   goal('');
   const l=findA('lead');
@@ -1457,7 +1469,7 @@ async function skipSupport(){if(W.cut)return;W.cut=true;await fade(true);loadMap
 async function endSupport(){
   if(W.cut)return;W.cut=true;const s=W.sup||{fixed:0,wrong:0};
   const pay=Math.round((28+2*s.fixed)*(1+.2*perk('joost'))),rp=Math.round(s.fixed/4);
-  G.money+=pay;G.rep+=rp;G.supShifts=(G.supShifts||0)+1;tire(20);save();status();
+  G.money+=pay;G.rep+=rp;G.supShifts=(G.supShifts||0)+1;tire(20);G.sore=(G.sore||[]).concat('support');save();status();
   const rows=[['Parcels fixed',s.fixed],['Wrong calls',s.wrong],['Support pay',eur(pay),1],['Reputation','+'+rp,1],['Fatigue',G.fatigue+'%',G.fatigue>=70?-1:0],G.rank<2&&['Support shifts for the purple vest',`${Math.min(3,G.supShifts)} / 3`]].filter(Boolean);
   await say({name:'Support payslip',look:G.me,v:curVest(),kind:curKind()},s.fixed>=15?'Wim signs your sheet without reading it. From him, that is a compliment.':'Wim signs your sheet. "Come back when you can."',null,
     `<div class="slip">${rows.map(r=>`<div><span>${r[0]}</span><b class="${r[2]>0?'pos':''}">${r[1]}</b></div>`).join('')}</div>`);
